@@ -1,0 +1,101 @@
+// One tick: read every station box, work out where the dot is, then write.
+import { gsap } from 'gsap'
+import { dotAt, hopsFrom } from './dotAt.js'
+import { stations } from './stations.js'
+import { attachThrow } from './attachThrow.js'
+
+export const BASE = 100 // px size of the dot element before scaling
+const MAX_STRETCH = 0.25 // scale up to 1.25 / 0.8
+const STRETCH_PER_PX = 0.006 // per pixel moved in one 60fps frame
+
+export function startEngine(dot, { zone, debug } = {}) {
+  let resting = null // the station showing its own element
+  let last = null
+  let squash = 0
+  const hand = attachThrow(zone)
+
+  function read() {
+    const height = window.innerHeight
+    const view = {
+      scrollY: window.scrollY,
+      width: document.documentElement.clientWidth,
+      height,
+      maxScroll: document.documentElement.scrollHeight - height,
+    }
+    const rects = {}
+    for (const { id, el } of stations) {
+      const box = el.getBoundingClientRect()
+      if (box.width) rects[id] = { x: box.left + box.width / 2, y: box.top + box.height / 2, size: box.width }
+    }
+    return { view, rects }
+  }
+
+  function tick() {
+    const { view, rects } = read()
+    const list = [...stations]
+    const hops = hopsFrom(list, rects, view)
+    // A page with a single station has no hops: the dot simply stays there.
+    const only = list.find((s) => rects[s.id])
+    const state = hops.length ? dotAt(hops, view.scrollY, rects) : only ? { at: only.id } : null
+
+    write(list, state, rects, view)
+    debug?.draw({ hops, rects, state, view })
+  }
+
+  function write(list, state, rects, view) {
+    const path = state && (state.at ? rects[state.at] : state) // where the scroll wants the dot
+    const frames = gsap.ticker.deltaRatio()
+    const home = list.find((s) => s.id === state?.at)
+    // While thrown, the travelling dot is out and no station shows its own element.
+    const thrown = hand.step(frames, path, view, Boolean(home?.grab))
+    const at = thrown ? null : (state?.at ?? null)
+
+    // Hand-over: in this one frame the dot hides and the station's element shows, or back.
+    for (const station of list) {
+      const hidden = state && station.id !== at ? 'hidden' : ''
+      if (station.el.style.visibility !== hidden) station.el.style.visibility = hidden
+    }
+    if (at !== resting) {
+      list.find((s) => s.id === resting)?.onLeave?.()
+      list.find((s) => s.id === at)?.onArrive?.()
+      resting = at
+    }
+
+    hand.place(thrown || home?.grab ? (thrown ? { x: thrown.x, y: thrown.y, size: path.size } : path) : null)
+
+    if (!state) {
+      dot.style.visibility = 'hidden'
+      last = null
+      return
+    }
+
+    const place = thrown ? { x: thrown.x, y: thrown.y, size: path.size } : path
+    const dx = last ? place.x - last.x : 0
+    const dy = last ? place.y - last.y : 0
+    // No stretch at either end of a hop, so the hand-over is always circle to circle.
+    const near = at ? 0 : thrown ? 1 : Math.min(1, 4 * state.p * (1 - state.p))
+    const target = Math.min(MAX_STRETCH, (Math.hypot(dx, dy) / frames) * STRETCH_PER_PX) * near
+    squash += (target - squash) * Math.min(1, 0.25 * frames)
+    if (at || squash < 0.002) squash = 0
+    last = place
+
+    let transform = `translate3d(${place.x - BASE / 2}px, ${place.y - BASE / 2}px, 0)`
+    if (squash) {
+      // Turn to the direction of travel, stretch, turn back.
+      const angle = Math.atan2(dy, dx)
+      transform += ` rotate(${angle}rad) scale(${1 + squash}, ${1 / (1 + squash)}) rotate(${-angle}rad)`
+    }
+    dot.style.transform = `${transform} scale(${place.size / BASE})`
+    dot.style.visibility = at ? 'hidden' : 'visible'
+  }
+
+  gsap.ticker.add(tick)
+
+  return () => {
+    gsap.ticker.remove(tick)
+    hand.destroy()
+    for (const { el } of stations) el.style.visibility = ''
+    dot.style.visibility = 'hidden'
+    debug?.destroy()
+  }
+}

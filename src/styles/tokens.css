@@ -1,0 +1,28 @@
+/* Spec section 2. */
+:root {
+  --ink: #161616;
+  --paper: #ffffff;
+  --field: #efefef;
+  --mute: #686868; /* text on paper and field */
+  --mute-on-ink: #a3a3a3;
+  --accent: #ff4b12; /* shapes and fields only */
+  --on-accent: var(--ink);
+
+  --font: 'Inter Tight Variable', 'Inter Tight Fallback', system-ui, sans-serif;
+  --weight-text: 400;
+  --weight-link: 500;
+  --weight-display: 600;
+
+  --tracking-name: -0.055em;
+  --tracking-heading: -0.045em;
+  --leading-name: 0.86;
+  --leading-heading: 0.95;
+  --leading-text: 1.4;
+
+  --size-body: clamp(1rem, 0.95rem + 0.25vw, 1.25rem);
+  --size-heading: clamp(2.75rem, 8vw, 9rem);
+
+  --margin: clamp(20px, 4vw, 64px);
+  --gap-section: clamp(120px, 22vh, 260px);
+  --radius-tile: 12px;
+}

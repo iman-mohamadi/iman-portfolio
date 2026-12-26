@@ -1,0 +1,176 @@
+@font-face {
+  font-family: 'Inter Tight Variable';
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url('@fontsource-variable/inter-tight/files/inter-tight-latin-wght-normal.woff2') format('woff2');
+}
+
+/* Arial stretched to Inter Tight's width and line box, so nothing shifts when the font arrives. */
+@font-face {
+  font-family: 'Inter Tight Fallback';
+  font-weight: 100 500;
+  src: local('Arial');
+  size-adjust: 96.14%;
+  ascent-override: 100.79%;
+  descent-override: 25.07%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: 'Inter Tight Fallback';
+  font-weight: 501 900;
+  src: local('Arial Bold');
+  size-adjust: 93.54%;
+  ascent-override: 103.59%;
+  descent-override: 25.76%;
+  line-gap-override: 0%;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+* {
+  margin: 0;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+body {
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font);
+  font-size: var(--size-body);
+  font-weight: var(--weight-text);
+  line-height: var(--leading-text);
+  -webkit-font-smoothing: antialiased;
+}
+
+img,
+svg,
+canvas,
+video {
+  display: block;
+  max-width: 100%;
+}
+
+input,
+button,
+textarea,
+select {
+  font: inherit;
+  color: inherit;
+}
+
+h1,
+h2,
+h3 {
+  font-weight: var(--weight-display);
+  letter-spacing: var(--tracking-heading);
+  line-height: var(--leading-heading);
+  text-wrap: balance;
+}
+
+h1 {
+  font-size: var(--size-heading);
+}
+
+p {
+  text-wrap: pretty;
+}
+
+a {
+  color: inherit;
+  font-weight: var(--weight-link);
+  text-decoration-thickness: 0.07em;
+  text-underline-offset: 0.2em;
+}
+
+:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 3px;
+}
+
+main:focus {
+  outline: none;
+}
+
+/* Section titles stay quieter than the project names. */
+h2 {
+  font-size: clamp(2.25rem, 5vw, 5rem);
+}
+
+/* Fields. Secondary text must stay readable on each. */
+.on-light {
+  background: var(--field);
+}
+
+.on-dark {
+  --mute: var(--mute-on-ink);
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.on-accent {
+  --mute: var(--on-accent);
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+/* The name fills the width of its .measure exactly: the ink of "Mohammadi" is 5.1088em at weight 600. */
+.measure {
+  --size-name: calc(100cqi / 5.1088);
+  container-type: inline-size;
+}
+
+.name {
+  font-size: var(--size-name);
+  letter-spacing: var(--tracking-name);
+  line-height: var(--leading-name);
+}
+
+.name__line {
+  display: block;
+  /* Cancels the side bearing of I and M, so the ink starts on the margin. */
+  margin-left: -0.047em;
+  white-space: nowrap;
+}
+
+/* Masks for revealing headings, with room for descenders and tight letters. */
+.reveal-line-mask {
+  margin: 0 -0.1em -0.15em;
+  padding: 0 0.1em 0.15em;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.page {
+  min-height: 70svh;
+  padding: var(--gap-section) var(--margin);
+}
+
+.skip-link {
+  position: absolute;
+  top: 8px;
+  left: var(--margin);
+  padding: 8px 12px;
+  background: var(--paper);
+  transform: translateY(-200%);
+}
+
+.skip-link:focus {
+  transform: none;
+}

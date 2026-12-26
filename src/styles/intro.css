@@ -1,0 +1,58 @@
+/* Storyboard row 0, 1.2s. Plain CSS so it starts at first paint and ends on the finished page,
+   with or without JavaScript. index.html adds and removes .is-intro. */
+/* The mask stays put while the letter rises inside it. The dot sits outside every mask. */
+.is-intro .hero .ch__mask {
+  clip-path: inset(-20% -20% 0 -20%);
+}
+
+.is-intro .hero .ch__in {
+  animation: intro-rise 0.55s cubic-bezier(0.16, 1, 0.3, 1) calc(0.35s + var(--d) * 0.035s) both;
+}
+
+.is-intro .hero .dotted-i__dot {
+  transform-origin: 50% 100%;
+  animation: intro-drop 0.9s both;
+}
+
+/* The rest of the page stays visible: hiding any of it would delay Largest Contentful Paint.
+   This draws nothing. It marks the end, for the script in index.html. */
+.is-intro {
+  animation: intro-last 1.2s;
+}
+
+@keyframes intro-rise {
+  from {
+    transform: translateY(100%);
+  }
+}
+
+/* Fall, squash, one bounce, settle. */
+@keyframes intro-drop {
+  0% {
+    transform: translateY(-60svh);
+    animation-timing-function: cubic-bezier(0.45, 0, 0.9, 0.55);
+  }
+  50% {
+    transform: none;
+  }
+  56% {
+    transform: scale(1.25, 0.8);
+    animation-timing-function: ease-out;
+  }
+  72% {
+    transform: translateY(-0.3em) scale(0.95, 1.05);
+    animation-timing-function: ease-in;
+  }
+  88% {
+    transform: scale(1.12, 0.88);
+  }
+  100% {
+    transform: none;
+  }
+}
+
+@keyframes intro-last {
+  to {
+    --intro-done: 1;
+  }
+}

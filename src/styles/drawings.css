@@ -1,0 +1,59 @@
+/* Only one orange thing at a time: in each drawing that is the dot's target or the whole field.
+   The other orange details are recoloured here, so the source drawings stay untouched. */
+.drawing--woodcoder [stroke='#ff4b12'] {
+  stroke: #a3a3a3;
+}
+
+.drawing--3d-city polygon[fill='#ff4b12']:not([data-dot] *) {
+  fill: #ffffff;
+}
+
+.drawing--football-bot path[stroke='#ff4b12'] {
+  stroke: #686868;
+}
+
+.drawing--football-bot circle[fill='#ff4b12']:not([data-dot]) {
+  fill: #161616;
+}
+
+/* The store rail runs the whole width of whatever holds the drawing. */
+.drawing--3d-store svg {
+  overflow: visible;
+}
+
+.drawing--3d-store svg > line {
+  transform: scaleX(12);
+  transform-box: view-box;
+  transform-origin: center;
+}
+
+/* The radio group keeps one selected option, in white. */
+.drawing--raya-ui circle[cx='361.0'] {
+  fill: #6d6d6d;
+}
+
+.drawing--raya-ui circle[cx='361.0'][cy='167.0'] {
+  fill: #ffffff;
+}
+
+/* The shared 3D canvas lies exactly over the drawing it replaces. */
+.drawing {
+  height: fit-content; /* never stretched by a row beside it */
+  position: relative;
+}
+
+/* The container must be exactly as big as its SVG, or the canvas would not line up. */
+.drawing > svg {
+  display: block;
+}
+
+.drawing .stage {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.drawing.is-3d > svg {
+  visibility: hidden;
+}
