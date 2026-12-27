@@ -172,7 +172,7 @@ useDotStation({
   el: marker,
   order: 8,
   arrive: () => gridEdge('top') + (spot(0)?.y ?? 0) - window.innerHeight * 0.6,
-  leave: () => gridEdge('bottom') - window.innerHeight * 0.35,
+  leave: () => gridEdge('top') + (spot(tiles.length - 1)?.y ?? 0) - window.innerHeight * 0.2,
   onArrive: () => (landed.value = true),
   onLeave: () => {
     landed.value = false

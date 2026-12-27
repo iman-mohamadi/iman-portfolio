@@ -1,6 +1,6 @@
 import { test, expect } from '@playwright/test'
 
-const IDS = ['hero', 'statement', 'woodcoder', 'hotelyar', 'raya', 'store', 'city', 'more']
+const IDS = ['hero', 'statement', 'woodcoder', 'hotelyar', 'raya', 'store', 'city', 'more', 'experience', 'ai']
 
 // Waits for the engine to have drawn the current scroll position, then reads what is on screen.
 const snapshot = (page, scrollY) =>
@@ -71,7 +71,7 @@ for (const [width, height] of [[1440, 900], [390, 844]]) {
       previous = { y, now }
     }
 
-    expect(handOvers).toEqual(['hero', 'statement', 'statement', 'woodcoder', 'woodcoder', 'hotelyar', 'hotelyar', 'raya', 'raya', 'store', 'store', 'city', 'city', 'more', 'more', 'city', 'city', 'store', 'store', 'raya', 'raya', 'hotelyar', 'hotelyar', 'woodcoder', 'woodcoder', 'statement', 'statement', 'hero'])
+    expect(handOvers).toEqual(['hero', 'statement', 'statement', 'woodcoder', 'woodcoder', 'hotelyar', 'hotelyar', 'raya', 'raya', 'store', 'store', 'city', 'city', 'more', 'more', 'experience', 'experience', 'ai', 'ai', 'experience', 'experience', 'more', 'more', 'city', 'city', 'store', 'store', 'raya', 'raya', 'hotelyar', 'hotelyar', 'woodcoder', 'woodcoder', 'statement', 'statement', 'hero'])
   })
 }
 
@@ -107,7 +107,7 @@ test('with reduced motion there is no dot and every station shows', async ({ pag
 test('?debug=dot outlines the stations and reports the hop', async ({ page }) => {
   await open(page, '/?debug=dot')
   await snapshot(page, 500)
-  await expect(page.locator('svg[data-dot-debug] rect')).toHaveCount(8)
-  await expect(page.locator('svg[data-dot-debug] polyline')).toHaveCount(7)
+  await expect(page.locator('svg[data-dot-debug] rect')).toHaveCount(10)
+  await expect(page.locator('svg[data-dot-debug] polyline')).toHaveCount(9)
   await expect(page.locator('pre[data-dot-debug]')).toContainText(/hop hero -> statement\nprogress 0\.\d{3}/)
 })

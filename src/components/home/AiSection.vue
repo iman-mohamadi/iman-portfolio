@@ -1,6 +1,14 @@
 <script setup>
+// Storyboard row 10, first half: the dot lands as the title's last full stop. No effects.
+import { ref } from 'vue'
 import FullStop from '../ui/FullStop.vue'
 import { ai } from '../../content/site.js'
+import { useDotStation } from '../../dot/useDotStation.js'
+
+const stop = ref(null)
+// Inside v-for a template ref would be an array, so the component is set directly.
+const setStop = (component) => (stop.value = component)
+useDotStation({ id: 'ai', el: () => stop.value.element(), order: 10 })
 
 // One sentence per line.
 const sentences = ai.title.split(/(?<=\.)\s+/).map((s) => s.replace(/\.$/, ''))
@@ -9,7 +17,7 @@ const sentences = ai.title.split(/(?<=\.)\s+/).map((s) => s.replace(/\.$/, ''))
 <template>
   <section class="ai">
     <h2>
-      <span v-for="(sentence, i) in sentences" :key="sentence" class="sentence">{{ sentence }}<FullStop v-if="i === sentences.length - 1" /><template v-else>.</template>{{ ' ' }}</span>
+      <span v-for="(sentence, i) in sentences" :key="sentence" class="sentence">{{ sentence }}<FullStop v-if="i === sentences.length - 1" :ref="setStop" station="ai" /><template v-else>.</template>{{ ' ' }}</span>
     </h2>
     <ul>
       <li v-for="point in ai.points" :key="point">{{ point }}</li>
