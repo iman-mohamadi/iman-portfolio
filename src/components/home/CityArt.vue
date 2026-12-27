@@ -15,6 +15,8 @@ const MARKER = 24 // the dot's size on the road, in drawing units
 const YAW = (3 * Math.PI) / 180
 const START = poseAt(0)
 
+const props = defineProps({ settled: Boolean })
+
 const root = ref(null)
 const anchor = ref(null)
 
@@ -57,7 +59,7 @@ function render() {
 }
 
 function scene() {
-  return root.value.closest('article')
+  return root.value.closest('[data-scene]')
 }
 
 useDotStation({
@@ -69,6 +71,10 @@ useDotStation({
   onArrive: () => {
     landed = true
     render()
+    // No scroll to drive it on the case page: it sets off by itself.
+    if (props.settled && moving) {
+      gsap.to(state, { p: 1, duration: duration.scene * 5, delay: 0.4, ease: ease.scrub, overwrite: 'auto', onUpdate: render })
+    }
   },
   onLeave: () => {
     landed = false
@@ -77,7 +83,7 @@ useDotStation({
 })
 
 function look(event) {
-  if (event.pointerType !== 'mouse' || !moving) return
+  if (!moving) return // a mouse moving over it, or a thumb drawn sideways
   const k = Math.max(-1, Math.min(1, (event.clientX / window.innerWidth) * 2 - 1))
   pointer?.(k * YAW)
 }
@@ -89,13 +95,13 @@ onMounted(() => {
   scene().addEventListener('pointermove', look)
 })
 
-useMotion(({ reduced }) => {
+useMotion(({ reduced, pinned }) => {
   if (reduced) return // the drawing is the finished city
   const article = scene()
   const clamp = (value) => Math.min(1, Math.max(0, value))
   moving = true
   root.value.classList.add('is-moving')
-  Object.assign(state, { rise: 0, p: 0 })
+  Object.assign(state, { rise: props.settled ? 1 : 0, p: 0 })
   pointer = gsap.quickTo(state, 'yaw', { duration: duration.move, ease: ease.move, onUpdate: render })
 
   unmountStage = mountStage(
@@ -113,7 +119,9 @@ useMotion(({ reduced }) => {
   )
 
   // Side by side: pinned, and the scroll drives everything. Stacked: it plays once.
-  if (window.matchMedia('(min-width: 834px) and (orientation: landscape)').matches) {
+  if (props.settled) {
+    render()
+  } else if (pinned) {
     pin = ScrollTrigger.create({
       trigger: article,
       pin: true,
@@ -171,6 +179,7 @@ onBeforeUnmount(() => {
 <style scoped>
 .city {
   position: relative;
+  touch-action: pan-y;
 }
 
 .city__marker {

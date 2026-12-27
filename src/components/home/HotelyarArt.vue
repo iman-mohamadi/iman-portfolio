@@ -15,6 +15,8 @@ const root = ref(null)
 const layer = ref(null)
 const station = ref(null)
 
+const props = defineProps({ settled: Boolean })
+
 const booking = reactive({ ...DRAWN })
 // What is on screen: the range's edges and height, and how far it has stretched from a circle.
 const view = reactive({ ...edges(DRAWN), y: centre(DRAWN.row, 0).y, stretch: 1, landed: true })
@@ -137,8 +139,8 @@ onMounted(() => {
 
 useMotion((conditions) => {
   reduced = conditions.reduced
-  if (reduced) return
-  const scene = root.value.closest('article')
+  if (reduced || props.settled) return
+  const scene = root.value.closest('[data-scene]')
   const clamp = (value) => Math.min(1, Math.max(0, value))
 
   view.landed = false
@@ -160,7 +162,7 @@ useMotion((conditions) => {
   }
 
   // Side by side: pinned, and the scroll drives everything. Stacked: it plays once.
-  if (window.matchMedia('(min-width: 834px) and (orientation: landscape)').matches) {
+  if (conditions.pinned) {
     arrive(0)
     pin = ScrollTrigger.create({
       trigger: scene,

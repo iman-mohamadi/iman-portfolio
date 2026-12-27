@@ -129,4 +129,12 @@ ul {
     grid-row: auto;
   }
 }
+
+/* A tall screen: the name up where it is read, the links down where the thumb is. */
+@media (max-width: 599px) and (orientation: portrait) {
+  .hero {
+    justify-content: space-between;
+    padding-top: 14svh;
+  }
+}
 </style>

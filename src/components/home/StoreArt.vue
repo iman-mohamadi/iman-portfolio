@@ -13,6 +13,8 @@ import {
 const root = ref(null)
 const svg = ref(null)
 
+const props = defineProps({ settled: Boolean })
+
 // The rail's state. `rail.offset` is what the visitor drags; `rail.enter` slides the clothes in.
 const rail = reactive({ offset: 0, enter: 0 })
 const view = reactive({ landed: true, morph: 1, sold: false })
@@ -28,6 +30,7 @@ let hangers = []
 let orange = null
 let fills = []
 let sale = null
+let soon = null // the sale that follows the shirt
 let ticking = false
 let sight
 const pendulums = Array.from({ length: COUNT }, () => ({ angle: 0, velocity: 0 }))
@@ -117,6 +120,8 @@ function sell() {
     .fromTo(cross, { scale: 0, opacity: 1 }, { scale: 1, opacity: 1, duration: 0.2, ease: 'back.out(3)', transformOrigin: '50% 50%' }, 1.2)
     .to(second, { keyframes: { x: [14, -6, 10, 4] }, duration: 0.35, ease: ease.scrub }, 1.25)
     .to([first, second, cross], { opacity: 0, duration: 0.25 }, 1.7)
+  // Where no pin scrolls it back (phones, case pages), the item returns by itself.
+  if (!pin) sale.eventCallback('onComplete', () => (soon = gsap.delayedCall(2.5, restock)))
 }
 // Back on the hanger: for another look, or before the orange turns back into the dot.
 function restock() {
@@ -145,7 +150,8 @@ useDotStation({
     if (pin) return
     // Stacked layouts play it once: the shirt forms, then the sale.
     morphTo(1, { duration: duration.scene, ease: ease.scene })
-    gsap.delayedCall(duration.scene + 0.6, sell)
+    soon?.kill()
+    soon = gsap.delayedCall(duration.scene + 0.6, sell)
   },
   onLeave: () => {
     restock()
@@ -186,8 +192,8 @@ function loadMorph() {
 
 useMotion((conditions) => {
   reduced = conditions.reduced
-  if (reduced) return
-  const scene = root.value.closest('article')
+  if (reduced || props.settled) return
+  const scene = root.value.closest('[data-scene]')
   const clamp = (value) => Math.min(1, Math.max(0, value))
   view.landed = false
   view.morph = fromScroll = 0
@@ -198,7 +204,7 @@ useMotion((conditions) => {
     rail.enter = (1 - gsap.parseEase('power3.out')(clamp((p - 0.3) / 0.7))) * 900
   }
 
-  if (window.matchMedia('(min-width: 834px) and (orientation: landscape)').matches) {
+  if (conditions.pinned) {
     enter(0)
     pin = ScrollTrigger.create({
       trigger: scene,
@@ -249,6 +255,8 @@ useMotion((conditions) => {
 })
 
 onBeforeUnmount(() => {
+  soon?.kill()
+  restock()
   gone = true
   restock()
   run(false)

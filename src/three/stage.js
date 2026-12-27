@@ -5,7 +5,7 @@ import { gsap } from 'gsap'
 import { dispose } from './drawn.js'
 import { frame } from './iso.js'
 
-const PHONE = '(max-width: 833.98px)'
+const PHONE = '(max-width: 833.98px), (max-height: 599px)'
 let shared
 
 // Returns null when WebGL is not available: the SVG drawing simply stays.

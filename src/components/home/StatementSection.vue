@@ -97,6 +97,13 @@ h2 {
   white-space: nowrap;
 }
 
+/* Large enough to fill a tall screen. */
+@media (max-width: 599px) {
+  h2 {
+    font-size: 11.5vw;
+  }
+}
+
 @media (min-width: 834px) {
   .statement {
     min-height: 120svh;

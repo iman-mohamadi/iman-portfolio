@@ -9,6 +9,8 @@
 export const ARRIVE_AT = 0.6
 export const LEAVE_AT = 0.35
 export const ARC = 0.12
+// A phone held sideways: a section fills the screen, so its station can sit near either edge.
+export const SHORT = { height: 600, arrive: 0.9, leave: 0.08 }
 
 const clamp = (value, min, max) => Math.min(Math.max(value, min), max)
 const mix = (a, b, p) => a + (b - a) * p
@@ -27,12 +29,15 @@ export function hopsFrom(stations, rects, { scrollY, width = 0, height, maxScrol
     return rects[id].y + scrollY - (value ?? fallback) * height
   }
   let free = 0
+  const short = height < SHORT.height && width > height
+  const arriveAt = short ? SHORT.arrive : ARRIVE_AT
+  const leaveAt = short ? SHORT.leave : LEAVE_AT
 
   return present.slice(1).map((to, i) => {
     const from = present[i]
     // Never before the previous landing, and always reachable on this page.
-    const start = clamp(scrollFor(from.leave, from.id, LEAVE_AT), free, Math.max(free, maxScroll - 1))
-    const end = clamp(scrollFor(to.arrive, to.id, ARRIVE_AT), start + 1, Math.max(start + 1, maxScroll))
+    const start = clamp(scrollFor(from.leave, from.id, leaveAt), free, Math.max(free, maxScroll - 1))
+    const end = clamp(scrollFor(to.arrive, to.id, arriveAt), start + 1, Math.max(start + 1, maxScroll))
     free = end
     return { from: from.id, to: to.id, start, end, arc: (to.arc ?? ARC) * height, bow: (to.bow ?? 0) * width }
   })

@@ -54,7 +54,7 @@ useMotion(({ reduced }) => {
   z-index: 11;
   border-radius: 50%;
   visibility: hidden;
-  touch-action: none;
+  touch-action: pan-y; /* a swipe that starts on the dot still scrolls */
   cursor: grab;
 }
 

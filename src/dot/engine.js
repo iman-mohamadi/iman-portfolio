@@ -14,13 +14,19 @@ export function startEngine(dot, { zone, debug } = {}) {
   let squash = 0
   const hand = attachThrow(zone)
 
+  // The small viewport's height: it holds still while a phone's address bar comes and goes,
+  // so the hops do not move under the thumb.
+  const ruler = document.body.appendChild(document.createElement('div'))
+  ruler.setAttribute('aria-hidden', 'true')
+  ruler.style.cssText = 'position:fixed;top:0;left:0;width:0;height:100vh;height:100svh;visibility:hidden;pointer-events:none'
+
   function read() {
-    const height = window.innerHeight
+    const height = ruler.offsetHeight || window.innerHeight
     const view = {
       scrollY: window.scrollY,
       width: document.documentElement.clientWidth,
       height,
-      maxScroll: document.documentElement.scrollHeight - height,
+      maxScroll: document.documentElement.scrollHeight - window.innerHeight,
     }
     const rects = {}
     for (const { id, el } of stations) {
@@ -59,10 +65,11 @@ export function startEngine(dot, { zone, debug } = {}) {
       if (station.el.style.visibility !== hidden) station.el.style.visibility = hidden
     }
     // Arriving and leaving follow the scroll: a thrown dot has not left its station.
-    const rest = state?.at ?? null
+    // Compared by station, not id: the next page may use the same id for a new one.
+    const rest = list.find((s) => s.id === state?.at) ?? null
     if (rest !== resting) {
-      list.find((s) => s.id === resting)?.onLeave?.()
-      list.find((s) => s.id === rest)?.onArrive?.()
+      if (resting && stations.has(resting)) resting.onLeave?.()
+      rest?.onArrive?.()
       resting = rest
     }
     // On an orange field the dot is ink.
@@ -101,6 +108,7 @@ export function startEngine(dot, { zone, debug } = {}) {
   return () => {
     gsap.ticker.remove(tick)
     hand.destroy()
+    ruler.remove()
     for (const { el } of stations) el.style.visibility = ''
     dot.style.visibility = 'hidden'
     debug?.destroy()

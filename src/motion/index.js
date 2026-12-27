@@ -19,6 +19,8 @@ export const media = {
   desktop: '(min-width: 834px) and (prefers-reduced-motion: no-preference)',
   phone: '(max-width: 833.98px) and (prefers-reduced-motion: no-preference)',
   reduced: '(prefers-reduced-motion: reduce)',
+  // Scenes pin only with room for them: a phone held sideways is wide but far too short.
+  pinned: '(min-width: 834px) and (min-height: 600px) and (orientation: landscape) and (prefers-reduced-motion: no-preference)',
 }
 
 // The running Lenis instance, or null when motion is reduced.
@@ -32,6 +34,8 @@ export function setupMotion() {
   ready = true
   if (new URLSearchParams(window.location.search).get('debug') === 'motion') countListeners()
   gsap.registerPlugin(ScrollTrigger, SplitText)
+  // A phone's address bar coming and going must not move the pins under the thumb.
+  ScrollTrigger.config({ ignoreMobileResize: true })
 }
 
 // ?debug=motion exposes what is running, so tests can catch leaks.

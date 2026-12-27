@@ -14,6 +14,8 @@ import { drawerAt, drawersAt, drawersFor, NARROW, stepFor, STEPS, WIDE, widthFor
 const COS = Math.cos(Math.PI / 6)
 const SIN = 0.5
 
+const props = defineProps({ settled: Boolean })
+
 const root = ref(null)
 const grip = ref(null)
 const slider = ref(null)
@@ -181,12 +183,12 @@ onMounted(() => {
 
 useMotion((conditions) => {
   reduced = conditions.reduced
-  if (reduced) return
-  const scene = root.value.closest('article')
+  if (reduced || props.settled) return
+  const scene = root.value.closest('[data-scene]')
   const stretch = (p) => NARROW + (WIDE - NARROW) * Math.min(1, Math.max(0, p))
 
   // Side by side: pinned, and the scroll drives everything. Stacked: it plays once.
-  if (window.matchMedia('(min-width: 834px) and (orientation: landscape)').matches) {
+  if (conditions.pinned) {
     draw(0)
     pin = ScrollTrigger.create({
       trigger: scene,

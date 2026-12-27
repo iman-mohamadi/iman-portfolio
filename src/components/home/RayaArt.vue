@@ -27,6 +27,8 @@ const copied = ref(false)
 const moving = reactive({ on: false }) // motion is on: the anchor, not the knob, is orange
 const flip = { at: 0 } // the knob's way across the switch, 0 to 1
 
+const props = defineProps({ settled: Boolean })
+
 let scene, resizes
 let pin = null
 let progress = 1
@@ -92,21 +94,22 @@ function tabKey(event) {
 
 useDotStation({
   id: 'raya',
-  el: anchor,
+  // Settled, nothing floods the page: the dot simply rests as the knob.
+  el: () => (props.settled ? knob.value : anchor.value),
   order: 5,
   arrive: () => pin && pin.start,
   leave: () => pin && pin.end,
 })
 
 onMounted(() => {
-  scene = root.value.closest('article')
+  scene = root.value.closest('[data-scene]')
   resizes = new ResizeObserver(render)
   resizes.observe(scene)
 })
 
-useMotion(({ reduced }) => {
-  if (reduced) return
-  scene = root.value.closest('article')
+useMotion(({ reduced, pinned }) => {
+  if (reduced || props.settled) return
+  scene = root.value.closest('[data-scene]')
   moving.on = true
   progress = 0
   const set = (p) => {
@@ -115,7 +118,7 @@ useMotion(({ reduced }) => {
   }
 
   // Side by side: pinned, and the scroll drives everything. Stacked: it plays once.
-  if (window.matchMedia('(min-width: 834px) and (orientation: landscape)').matches) {
+  if (pinned) {
     pin = ScrollTrigger.create({
       trigger: scene,
       pin: true,
@@ -503,7 +506,23 @@ code {
   .radios { grid-area: radios; }
 }
 
-@media (min-width: 834px) and (orientation: landscape) {
+/* A phone held sideways: tighter, so the controls and the command share one screen. */
+@media (orientation: landscape) and (max-height: 599px) {
+  .board {
+    grid-template-rows: 48px 60px 60px;
+  }
+
+  .panel {
+    min-height: 0;
+    margin-top: 8px;
+  }
+
+  .install {
+    margin-top: 4px;
+  }
+}
+
+@media (min-width: 834px) and (min-height: 600px) and (orientation: landscape) {
   .raya {
     max-width: max(420px, calc((100svh - 24rem) * 336 / 172));
   }

@@ -1,34 +1,28 @@
 <script setup>
 import Reveal from '../ui/Reveal.vue'
-import Drawing from '../ui/Drawing.vue'
-import HotelyarArt from './HotelyarArt.vue'
-import RayaArt from './RayaArt.vue'
-import StoreArt from './StoreArt.vue'
-import CityArt from './CityArt.vue'
-import WoodcoderArt from './WoodcoderArt.vue'
+import SceneArt from './SceneArt.vue'
 import { ui } from '../../content/site.js'
-import { crops } from '../ui/crops.js'
+import { depart, preload } from '../../motion/transition.js'
 import { linkLabel } from '../ui/linkLabel.js'
+import { onMounted, ref } from 'vue'
 
 defineProps({ project: { type: Object, required: true } })
+
+const root = ref(null)
+onMounted(preload)
 </script>
 
 <template>
-  <article class="scene" :class="[`scene--${project.slug}`, `on-${project.field}`]">
+  <article ref="root" data-scene class="scene" :class="[`scene--${project.slug}`, `on-${project.field}`]">
     <Reveal as="h3" class="scene__name">{{ project.name }}</Reveal>
-    <WoodcoderArt v-if="project.slug === 'woodcoder'" class="scene__art" />
-    <HotelyarArt v-else-if="project.slug === 'hotelyar'" class="scene__art" />
-    <RayaArt v-else-if="project.slug === 'raya-ui'" class="scene__art" />
-    <StoreArt v-else-if="project.slug === '3d-store'" class="scene__art" />
-    <CityArt v-else-if="project.slug === '3d-city'" class="scene__art" />
-    <Drawing v-else class="scene__art" :name="project.slug" :crop="crops[project.slug]" />
+    <SceneArt class="scene__art" data-flip-art :slug="project.slug" />
     <div class="scene__info">
       <p class="scene__line">{{ project.line }}</p>
       <p class="scene__role">{{ project.role }}, {{ project.context }}</p>
       <ul class="scene__links">
         <li v-if="project.drive"><a :href="project.drive.url">{{ project.drive.label }}</a></li>
         <li>
-          <RouterLink :to="`/work/${project.slug}`">{{ ui.viewProject }}<span class="sr-only">: {{ project.name }}</span></RouterLink>
+          <RouterLink :to="`/work/${project.slug}`" @click="depart($event, root)">{{ ui.viewProject }}<span class="sr-only">: {{ project.name }}</span></RouterLink>
         </li>
         <li><a :href="project.url">{{ linkLabel(project.url) }}</a></li>
       </ul>
@@ -200,6 +194,88 @@ defineProps({ project: { type: Object, required: true } })
   .scene--hotelyar > .scene__art {
     order: 1;
     margin-bottom: 0;
+  }
+}
+
+/* The hotel is drawn past the edges, so each window is close to a thumb wide. */
+@media (max-width: 599px) {
+  .scene--hotelyar > .scene__art {
+    margin-inline: calc(-1 * var(--margin) - 5.6vw);
+  }
+}
+
+/* A phone held sideways: words beside the drawing, one screen each. */
+@media (orientation: landscape) and (max-height: 599px) {
+  .scene {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    grid-template-rows: auto 1fr;
+    gap: 16px 24px;
+    min-height: 100svh;
+    padding-block: 24px;
+  }
+
+  .scene > .scene__name {
+    grid-column: 1 / 6;
+    grid-row: 1;
+    font-size: clamp(2rem, 6vw, 4rem);
+  }
+
+  .scene > .scene__info {
+    grid-column: 1 / 6;
+    grid-row: 2;
+    align-self: end;
+  }
+
+  .scene > .scene__art {
+    grid-column: 6 / -1;
+    grid-row: 1 / 3;
+    align-self: center;
+    margin: 0;
+  }
+
+  .scene .scene__art :deep(svg) {
+    max-height: calc(100svh - 48px);
+  }
+
+  .scene__line {
+    font-size: clamp(1.25rem, 3vw, 2rem);
+  }
+
+  .scene--raya-ui > .scene__art {
+    grid-column: 1 / 8;
+    max-width: calc((100svh - 180px) * 1.95);
+  }
+
+  .scene--raya-ui > .scene__name,
+  .scene--raya-ui > .scene__info {
+    grid-column: 8 / -1;
+  }
+
+  .scene--hotelyar > .scene__art {
+    align-self: end;
+    margin-bottom: -24px;
+  }
+
+  /* The rail needs the whole width. */
+  .scene--3d-store > .scene__name {
+    grid-column: 1 / 8;
+  }
+
+  .scene--3d-store > .scene__info {
+    grid-column: 8 / -1;
+    grid-row: 1;
+    align-self: start;
+  }
+
+  .scene--3d-store > .scene__art {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    align-self: end;
+  }
+
+  .scene--3d-store .scene__art :deep(svg) {
+    max-height: calc(100svh - 12rem);
   }
 }
 </style>

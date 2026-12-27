@@ -97,8 +97,48 @@ a {
   outline-offset: 3px;
 }
 
-main:focus {
+main:focus,
+[tabindex='-1']:focus {
   outline: none;
+}
+
+/* Thumbs: text links get a 44px line to press. */
+@media (pointer: coarse) {
+  .header nav a,
+  .header .header__name,
+  .scene__links a,
+  .intro__links a,
+  .footer a,
+  .contact ul a,
+  main dd a {
+    display: inline-block;
+    padding-block: 11px;
+  }
+}
+
+/* The copy of a scene that travels to its case page (motion/transition.js). Under the dot. */
+.flight {
+  position: fixed;
+  inset: 0;
+  z-index: 9;
+  overflow: clip;
+  pointer-events: none;
+}
+
+.flight__backdrop {
+  position: absolute;
+  inset: 0;
+  background: var(--paper);
+}
+
+.flight__stain {
+  position: absolute;
+  inset: 0;
+  background: var(--accent);
+}
+
+.flight__landing {
+  visibility: hidden;
 }
 
 /* Section titles stay quieter than the project names. */

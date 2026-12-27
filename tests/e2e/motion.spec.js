@@ -16,6 +16,14 @@ const follow = (page, href) => page.evaluate((href) => document.querySelector(`a
 test('visiting a case page five times leaves nothing behind', async ({ page }) => {
   await page.goto('/?debug=motion')
   await settled(page)
+
+  // The 3D stage is one for the whole site and stays, so load it before counting.
+  await follow(page, '/work/woodcoder')
+  await expect(page.locator('.show .drawing')).toHaveClass(/is-3d/)
+  await page.goBack()
+  await expect(page.locator('.hero')).toBeVisible()
+  await settled(page)
+
   const home = await running(page)
   expect(home.triggers).toBeGreaterThan(0)
   let project

@@ -92,4 +92,11 @@ describe('bow', () => {
     expect(dotAt([hop], 0.001, rects).x).toBeGreaterThan(499)
     expect(dotAt([hop], 99.999, rects).x).toBeCloseTo(500, 1)
   })
+
+  it('on a phone held sideways, lands near the bottom edge and leaves near the top', () => {
+    const two = stations.filter((station) => station.id !== 'c')
+    const [hop] = hopsFrom(two, rectsAt(0), { scrollY: 0, width: 800, height: 360, maxScroll })
+    expect(hop.start).toBeCloseTo(page.a.y - 0.08 * 360)
+    expect(hop.end).toBeCloseTo(page.b.y - 0.9 * 360)
+  })
 })
