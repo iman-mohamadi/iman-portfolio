@@ -36,9 +36,9 @@ async function pinned(page, p) {
   await scrollTo(page, top + height * 1.4 * p)
   return (next) => scrollTo(page, top + height * 1.4 * next)
 }
-// The colour actually painted in a corner of the screen.
+// The colour actually painted in a corner of the screen, below the header.
 async function corner(page) {
-  const shot = (await page.screenshot({ clip: { x: page.viewportSize().width - 40, y: 4, width: 2, height: 2 } })).toString('base64')
+  const shot = (await page.screenshot({ clip: { x: page.viewportSize().width - 40, y: 80, width: 2, height: 2 } })).toString('base64')
   return page.evaluate(async (data) => {
     const image = new Image()
     image.src = `data:image/png;base64,${data}`

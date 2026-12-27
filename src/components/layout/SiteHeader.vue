@@ -17,7 +17,7 @@ function again(to) {
 </script>
 
 <template>
-  <header id="top" class="header">
+  <header class="header">
     <RouterLink class="header__name" to="/">{{ profile.name }}</RouterLink>
     <nav>
       <ul>
@@ -30,12 +30,27 @@ function again(to) {
 </template>
 
 <style scoped>
+/* Always there, and solid paper, so it reads the same over paper, ink and orange.
+   The dot is above it. */
 .header {
+  position: sticky;
+  top: 0;
+  z-index: 9;
   display: flex;
   flex-wrap: wrap;
+  align-content: center;
+  align-items: center;
   justify-content: space-between;
-  gap: 4px 24px;
-  padding: 20px var(--margin);
+  gap: 0 24px;
+  min-height: var(--header);
+  padding: 4px var(--margin);
+  background: var(--paper);
+}
+
+@media (max-width: 599px) and (max-height: 479px) {
+  .header {
+    position: static;
+  }
 }
 
 ul {

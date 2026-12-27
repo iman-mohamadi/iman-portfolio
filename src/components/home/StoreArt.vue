@@ -3,6 +3,7 @@
 // last item that only one of two shoppers can have.
 import { computed, onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue'
 import { ui } from '../../content/site.js'
+import { useLive } from '../ui/useLive.js'
 import { useDotStation } from '../../dot/useDotStation.js'
 import { duration, ease, gsap, ScrollTrigger } from '../../motion/index.js'
 import { useMotion } from '../../motion/useMotion.js'
@@ -12,6 +13,7 @@ import {
 
 const root = ref(null)
 const svg = ref(null)
+const live = useLive()
 
 const props = defineProps({ settled: Boolean })
 
@@ -297,6 +299,7 @@ onBeforeUnmount(() => {
       </g>
     </svg>
     <input
+      v-if="live"
       class="sr-only"
       type="range"
       min="0"

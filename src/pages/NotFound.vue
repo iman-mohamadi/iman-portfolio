@@ -2,6 +2,7 @@
 // The dot stands in for the zero of 404. It drops into the gap, and can be thrown out of it.
 import { ref } from 'vue'
 import { useHead } from '@unhead/vue'
+import TossButton from '../components/ui/TossButton.vue'
 import { useDotStation } from '../dot/useDotStation.js'
 import { notFound, profile } from '../content/site.js'
 
@@ -16,6 +17,7 @@ useDotStation({ id: 'lost', el: zero, order: 1, grab: true })
     <p class="lost__code" aria-hidden="true">4<span ref="zero" class="lost__zero" data-station="lost"></span>4</p>
     <h1>{{ notFound.title }}</h1>
     <p><RouterLink to="/">{{ notFound.link }}</RouterLink></p>
+    <TossButton />
   </div>
 </template>
 
@@ -45,7 +47,7 @@ useDotStation({ id: 'lost', el: zero, order: 1, grab: true })
 }
 
 /* A phone held sideways: number and words on one screen. */
-@media (orientation: landscape) and (max-height: 599px) {
+@media (orientation: landscape) and (max-height: 599px) and (min-width: 600px) {
   .lost {
     gap: 8px;
     padding-block: 16px;

@@ -1,4 +1,6 @@
 <script setup>
+import TossButton from '../ui/TossButton.vue'
+import { useLive } from '../ui/useLive.js'
 // Storyboard row 11: the dot grows until the page is orange, turns ink, falls, bounces once
 // and lands on the i of "Say hi". Scrolling back runs it backwards.
 import { nextTick, onBeforeUnmount, onMounted, ref } from 'vue'
@@ -10,6 +12,7 @@ import { useMotion } from '../../motion/useMotion.js'
 
 const BASE = 100 // the ball's own size; it is scaled to the seed and to the i
 
+const live = useLive()
 const section = ref(null)
 const flood = ref(null)
 const seed = ref(null)
@@ -106,7 +109,7 @@ useMotion(({ reduced }, context) => {
     context.add(() => {
       // The orange runs on under the footer, to the very end of the page.
       const footer = document.querySelector('.footer')
-      flood.value.style.bottom = `${-(footer?.offsetHeight ?? 0)}px`
+      flood.value.style.bottom = `${-(footer?.getBoundingClientRect().height ?? 0)}px`
       timeline = build()
       ScrollTrigger.create({
         trigger: section.value,
@@ -147,12 +150,13 @@ onBeforeUnmount(() => {
       <p class="text">{{ contact.text }}</p>
       <div class="write">
         <a ref="email" class="email" :href="`mailto:${profile.email}`">{{ profile.email }}</a>
-        <button type="button" class="copy" @click="copy">{{ copied ? ui.contact.copied : ui.contact.copy }}</button>
+        <button v-if="live" type="button" class="copy" @click="copy">{{ copied ? ui.contact.copied : ui.contact.copy }}</button>
         <span class="sr-only" aria-live="polite">{{ copied ? ui.contact.copied : '' }}</span>
       </div>
       <ul>
         <li v-for="link in profile.links" :key="link.url"><a :href="link.url">{{ link.label }}</a></li>
       </ul>
+      <TossButton />
     </div>
   </section>
 </template>
@@ -230,10 +234,10 @@ h2 {
   white-space: nowrap;
 }
 
-/* Short, wide screens: the whole ending, title and all, still fits. */
-@media (max-height: 700px) and (orientation: landscape) {
+/* Short, wide screens: the whole ending, title and all, still fits under the header. */
+@media (max-height: 760px) and (orientation: landscape) {
   h2 {
-    font-size: min(var(--size-name), 28svh);
+    font-size: min(var(--size-name), 28svh - 32px);
   }
 }
 

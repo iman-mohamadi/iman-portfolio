@@ -17,13 +17,19 @@ useSmoothScroll()
 const router = useRouter()
 const announced = ref('')
 let settle = null
+let again = null
 let stop = null
 
-function focusPage(to) {
-  const target = (to.hash && document.getElementById(to.hash.slice(1))) || document.querySelector('main h1')
+function focusPage(to, from) {
+  // Gone back to the page we came from: focus returns to the link that was followed.
+  const link = window.history.state?.forward === from.fullPath && document.querySelector(`main a[href="${from.path}"]`)
+  const target = link || (to.hash && document.getElementById(to.hash.slice(1))) || document.querySelector('main h1')
   if (!target) return
-  target.setAttribute('tabindex', '-1')
+  if (!link) target.setAttribute('tabindex', '-1')
   target.focus({ preventScroll: true })
+  // A pin being measured moves its scene in the document, which drops focus. Put it back.
+  again?.kill()
+  again = gsap.delayedCall(0.3, () => document.activeElement === document.body && target.focus({ preventScroll: true }))
   announced.value = document.querySelector('main h1')?.textContent ?? document.title
 }
 
@@ -32,13 +38,15 @@ onMounted(() => {
     if (from === START_LOCATION || to.path === from.path) return
     redirect(to.path)
     settle?.kill()
+    again?.kill()
     // After the new page is in the document and the router has scrolled it.
-    nextTick(() => (settle = gsap.delayedCall(0, focusPage, [to])))
+    nextTick(() => (settle = gsap.delayedCall(0, focusPage, [to, from])))
   })
 })
 onBeforeUnmount(() => {
   stop?.()
   settle?.kill()
+  again?.kill()
 })
 
 useHead({

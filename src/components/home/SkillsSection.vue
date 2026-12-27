@@ -5,10 +5,12 @@ import { computed, ref } from 'vue'
 import Reveal from '../ui/Reveal.vue'
 import { projects, skills, ui } from '../../content/site.js'
 import { uses } from '../../scenes/skills.js'
+import { useLive } from '../ui/useLive.js'
 
 const all = skills.flatMap((set) => set.items)
 const used = new Set(all.filter((skill) => projects.some((p) => uses(p, skill))))
 
+const live = useLive()
 const picked = ref(null) // { skill } or { slug }
 
 const lit = computed(() => {
@@ -40,7 +42,9 @@ const blur = (event) => !event.currentTarget.contains(event.relatedTarget) && cl
     <div class="body" @pointerleave="leave" @focusout="blur" @keydown.esc="clear">
       <ul class="projects" :aria-label="ui.nav.work">
         <li v-for="project in projects" :key="project.slug">
+          <span v-if="!live" class="pick">{{ project.name }}</span>
           <button
+            v-else
             type="button"
             class="pick"
             :class="state('projects', project.slug)"
@@ -56,7 +60,7 @@ const blur = (event) => !event.currentTarget.contains(event.relatedTarget) && cl
           <ul class="items">
             <li v-for="item in set.items" :key="item">
               <button
-                v-if="used.has(item)"
+                v-if="live && used.has(item)"
                 type="button"
                 class="pick"
                 :class="state('skills', item)"

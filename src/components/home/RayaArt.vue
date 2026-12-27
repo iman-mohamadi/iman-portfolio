@@ -3,6 +3,7 @@
 // orange draws back into the knob of a switch.
 import { onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue'
 import { projects, ui } from '../../content/site.js'
+import { useLive } from '../ui/useLive.js'
 import { useDotStation } from '../../dot/useDotStation.js'
 import { duration, ease, gsap, ScrollTrigger } from '../../motion/index.js'
 import { useMotion } from '../../motion/useMotion.js'
@@ -25,6 +26,7 @@ const tab = ref(0)
 const choice = ref(1)
 const copied = ref(false)
 const moving = reactive({ on: false }) // motion is on: the anchor, not the knob, is orange
+const live = useLive()
 const flip = { at: 0 } // the knob's way across the switch, 0 to 1
 
 const props = defineProps({ settled: Boolean })
@@ -166,12 +168,12 @@ onBeforeUnmount(() => {
     <!-- Laid out as in the drawing, in its units: 336 across. -->
     <div ref="board" class="board">
       <div class="part button">
-        <button type="button" :aria-label="text.copy" @click="copy">
+        <button type="button" :disabled="!live" :aria-label="text.copy" @click="copy">
           <svg viewBox="52 46 150 52" aria-hidden="true"><path d="M92 72h56M158 64l9 8-9 8" /></svg>
         </button>
       </div>
       <div class="part switch">
-        <button type="button" role="switch" :aria-checked="dark" :aria-label="text.dark" @click="dark = !dark">
+        <button type="button" :disabled="!live" role="switch" :aria-checked="dark" :aria-label="text.dark" @click="dark = !dark">
           <span ref="knob" class="knob"></span>
         </button>
       </div>
@@ -190,6 +192,7 @@ onBeforeUnmount(() => {
           :id="`raya-tab-${i}`"
           :key="name"
           type="button"
+          :disabled="!live"
           role="tab"
           :aria-selected="tab === i"
           aria-controls="raya-panel"
@@ -507,9 +510,10 @@ code {
 }
 
 /* A phone held sideways: tighter, so the controls and the command share one screen. */
-@media (orientation: landscape) and (max-height: 599px) {
+@media (orientation: landscape) and (max-height: 599px) and (min-width: 600px) {
   .board {
-    grid-template-rows: 48px 60px 60px;
+    grid-template-rows: 44px 52px 52px;
+    gap: 8px;
   }
 
   .panel {
@@ -519,6 +523,15 @@ code {
 
   .install {
     margin-top: 4px;
+  }
+
+  .panel,
+  code {
+    font-size: 0.875rem;
+  }
+
+  code {
+    padding-block: 4px;
   }
 }
 

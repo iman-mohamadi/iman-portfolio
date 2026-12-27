@@ -32,6 +32,6 @@ useHead({ title: `${profile.name}, ${profile.role}` })
 
 <style scoped>
 .work-title {
-  padding: 0 var(--margin) 32px;
+  padding: var(--header) var(--margin) 32px;
 }
 </style>

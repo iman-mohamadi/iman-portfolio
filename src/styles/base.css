@@ -95,6 +95,8 @@ a {
 :focus-visible {
   outline: 2px solid currentColor;
   outline-offset: 3px;
+  /* Never scrolled into view underneath the header. */
+  scroll-margin-top: calc(var(--header) + 8px);
 }
 
 main:focus,
@@ -116,11 +118,61 @@ main:focus,
   }
 }
 
+/* Forced colours: text follows the visitor's colours, pictures keep their own, or the dot
+   would vanish and white lines would be drawn on white. */
+@media (forced-colors: active) {
+  .dot,
+  [data-station],
+  .drawing,
+  .scene__art,
+  .show,
+  .preview,
+  .dotted-i__dot,
+  .stop,
+  .more__marker,
+  .contact__ball {
+    forced-color-adjust: none;
+  }
+
+  .scene--3d-store .scene__art,
+  .show--3d-store,
+  .scene--hotelyar .scene__art,
+  .show--hotelyar {
+    background: var(--ink);
+  }
+
+  .scene--raya-ui .scene__art,
+  .show--raya-ui {
+    background: var(--paper);
+    color: var(--ink);
+  }
+
+  .header {
+    border-bottom: 1px solid CanvasText;
+  }
+
+  /* The floods would sit behind recoloured text, and ink would not show on a dark page. */
+  .raya__flood,
+  .contact__ball span {
+    display: none;
+  }
+
+  /* The box drawn behind forced text would cover the dot of the i. */
+  .contact h2 {
+    forced-color-adjust: none;
+    color: CanvasText;
+  }
+
+  .dot.is-ink {
+    background: var(--accent);
+  }
+}
+
 /* The copy of a scene that travels to its case page (motion/transition.js). Under the dot. */
 .flight {
   position: fixed;
   inset: 0;
-  z-index: 9;
+  z-index: 8;
   overflow: clip;
   pointer-events: none;
 }
@@ -206,6 +258,7 @@ h2 {
   position: absolute;
   top: 8px;
   left: var(--margin);
+  z-index: 20;
   padding: 8px 12px;
   background: var(--paper);
   transform: translateY(-200%);

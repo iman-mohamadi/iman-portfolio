@@ -112,7 +112,7 @@ for (const [width, height] of [[834, 600], [1280, 640], [1440, 900], [2560, 1300
       return [...root.querySelectorAll('.scene__name, .scene__info p, .scene__info a')]
         .filter((e) => {
           const range = document.createRange()
-          range.selectNodeContents(e)
+          range.selectNode(e.firstChild) // the words seen: a hidden project name may follow them
           const w = range.getBoundingClientRect()
           return w.left < building.right && w.right > building.left && w.top < building.bottom && w.bottom > building.top
         })

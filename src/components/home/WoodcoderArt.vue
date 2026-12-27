@@ -5,6 +5,7 @@ import { onBeforeUnmount, onMounted, ref } from 'vue'
 import Drawing from '../ui/Drawing.vue'
 import { crops } from '../ui/crops.js'
 import { ui } from '../../content/site.js'
+import { useLive } from '../ui/useLive.js'
 import { useDotStation } from '../../dot/useDotStation.js'
 import { duration, ease, gsap, ScrollTrigger } from '../../motion/index.js'
 import { useMotion } from '../../motion/useMotion.js'
@@ -19,6 +20,8 @@ const props = defineProps({ settled: Boolean })
 const root = ref(null)
 const grip = ref(null)
 const slider = ref(null)
+const live = useLive()
+const flat = ref(false) // no 3D here, so there is nothing to resize
 const state = { width: NARROW }
 const open = [0, 0, 0, 0, 0, 0]
 
@@ -32,15 +35,17 @@ let fromScroll = NARROW
 
 // Before the 3D is there, the drawing stays exactly as it is.
 function render() {
+  // The slider answers even before the 3D arrives, so the keyboard never skips it.
+  const step = stepFor(state.width)
+  if (slider.value) {
+    slider.value.value = step
+    slider.value.setAttribute('aria-valuetext', `${drawersFor(step)} ${ui.resize.drawers}`)
+  }
   if (!view) return
   const along = state.width - WIDE // the source handle sits at the far end of the line
   handle.style.transform = `translate(${along * COS}px, ${along * SIN}px)`
   model.update(state.width, drawersAt(state.width), open)
   view.invalidate()
-
-  const step = stepFor(state.width)
-  slider.value.value = step
-  slider.value.setAttribute('aria-valuetext', `${drawersFor(step)} ${ui.resize.drawers}`)
   place()
 }
 
@@ -99,6 +104,12 @@ function show(index) {
 }
 const hover = (event) => event.pointerType === 'mouse' && show(drawerUnder(event))
 const leave = (event) => event.pointerType === 'mouse' && show(-1)
+// The keyboard's way to the drawers: each press opens the next, then all are shut.
+function openNext() {
+  if (!view || !root.value.classList.contains('is-live')) return
+  const next = hovered + 1
+  show(next < drawersAt(state.width).length ? next : -1)
+}
 function tap(event) {
   if (event.pointerType === 'mouse') return
   const index = drawerUnder(event)
@@ -176,6 +187,7 @@ onMounted(() => {
       root.value.classList.add('is-ready')
       render()
     },
+    () => (flat.value = true),
   )
   resizes = new ResizeObserver(() => view && place())
   resizes.observe(root.value)
@@ -232,6 +244,7 @@ onBeforeUnmount(() => {
   <div ref="root" class="wood" @pointermove="hover" @pointerleave="leave" @pointerup="tap">
     <Drawing name="woodcoder" :crop="crops.woodcoder" />
     <input
+      v-if="live && !flat"
       ref="slider"
       class="sr-only"
       type="range"
@@ -240,8 +253,13 @@ onBeforeUnmount(() => {
       step="1"
       value="0"
       :aria-label="ui.resize.label"
+      aria-describedby="drawer-hint"
+      @keydown.enter.prevent="openNext"
+      @keydown.space.prevent="openNext"
+      @blur="show(-1)"
       @input="settle(Number($event.target.value))"
     />
+    <span id="drawer-hint" class="sr-only">{{ ui.resize.open }}</span>
     <div ref="grip" class="wood__grip" aria-hidden="true" @pointerdown="down" @pointermove="move" @pointerup.stop="up" @pointercancel="up"></div>
   </div>
 </template>
@@ -274,11 +292,6 @@ onBeforeUnmount(() => {
 
 .wood input:focus-visible ~ .wood__grip {
   box-shadow: inset 0 0 0 2px var(--ink);
-}
-
-/* Without the 3D there is nothing to resize. */
-.wood:not(.is-ready) input {
-  display: none;
 }
 
 /* The drawing stays under the canvas: the dimension line and handle are still its own. */

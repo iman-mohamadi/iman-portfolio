@@ -58,7 +58,7 @@ test('the dot floods the page, turns ink and lands on the i, and takes it all ba
     document.querySelector('.contact__flood').getBoundingClientRect().bottom + scrollY,
     document.documentElement.scrollHeight,
   ])
-  expect(Math.abs(floodEnd - pageEnd)).toBeLessThanOrEqual(1)
+  expect(Math.abs(floodEnd - pageEnd)).toBeLessThanOrEqual(2) // scrollHeight is a whole number
 
   await scrollTo(page, (await sectionTop(page)) - page.viewportSize().height * 0.3, 3000)
   const back = await ball(page)

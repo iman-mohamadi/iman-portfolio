@@ -4,6 +4,7 @@ import { computed, onBeforeUnmount, onMounted, reactive, ref } from 'vue'
 import Drawing from '../ui/Drawing.vue'
 import { crops } from '../ui/crops.js'
 import { ui } from '../../content/site.js'
+import { useLive } from '../ui/useLive.js'
 import { useDotStation } from '../../dot/useDotStation.js'
 import { duration, ease, gsap, ScrollTrigger } from '../../motion/index.js'
 import { useMotion } from '../../motion/useMotion.js'
@@ -14,6 +15,7 @@ import {
 const root = ref(null)
 const layer = ref(null)
 const station = ref(null)
+const live = useLive()
 
 const props = defineProps({ settled: Boolean })
 
@@ -244,7 +246,7 @@ onBeforeUnmount(() => gsap.killTweensOf(view))
           :opacity="view.stretch"
         />
       </g>
-      <g role="grid" :aria-label="ui.booking.label" aria-multiselectable="true" @keydown="key">
+      <g v-if="live" role="grid" :aria-label="ui.booking.label" aria-multiselectable="true" @keydown="key">
         <g v-for="(_, row) in ROWS" :key="row" role="row">
           <g
             v-for="(__, col) in COLS"

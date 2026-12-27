@@ -57,7 +57,7 @@ onBeforeUnmount(() => landing?.kill())
         </div>
         <div>
           <dt>{{ ui.link }}</dt>
-          <dd><a :href="project.url">{{ linkLabel(project.url) }}</a></dd>
+          <dd><a :href="project.url">{{ linkLabel(project.url) }}<span class="sr-only">: {{ project.name }}</span></a></dd>
           <dd v-if="project.drive"><a :href="project.drive.url">{{ project.drive.label }}</a></dd>
         </div>
       </dl>
@@ -265,7 +265,7 @@ li {
 }
 
 /* A phone held sideways. */
-@media (orientation: landscape) and (max-height: 599px) {
+@media (orientation: landscape) and (max-height: 599px) and (min-width: 600px) {
   .head {
     gap: 8px;
     padding-block: 8px 16px;

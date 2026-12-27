@@ -15,7 +15,8 @@ onMounted(preload)
 <template>
   <article ref="root" data-scene class="scene" :class="[`scene--${project.slug}`, `on-${project.field}`]">
     <Reveal as="h3" class="scene__name">{{ project.name }}</Reveal>
-    <SceneArt class="scene__art" data-flip-art :slug="project.slug" />
+    <!-- The hotel's words come first: on phones they are above the building. -->
+    <SceneArt v-if="project.slug !== 'hotelyar'" class="scene__art" data-flip-art :slug="project.slug" />
     <div class="scene__info">
       <p class="scene__line">{{ project.line }}</p>
       <p class="scene__role">{{ project.role }}, {{ project.context }}</p>
@@ -24,9 +25,10 @@ onMounted(preload)
         <li>
           <RouterLink :to="`/work/${project.slug}`" @click="depart($event, root)">{{ ui.viewProject }}<span class="sr-only">: {{ project.name }}</span></RouterLink>
         </li>
-        <li><a :href="project.url">{{ linkLabel(project.url) }}</a></li>
+        <li><a :href="project.url">{{ linkLabel(project.url) }}<span class="sr-only">: {{ project.name }}</span></a></li>
       </ul>
     </div>
+    <SceneArt v-if="project.slug === 'hotelyar'" class="scene__art" data-flip-art :slug="project.slug" />
   </article>
 </template>
 
@@ -37,7 +39,8 @@ onMounted(preload)
   grid-template-rows: auto 1fr;
   gap: 24px;
   min-height: 100svh;
-  padding: clamp(40px, 7svh, 96px) var(--margin) var(--margin);
+  /* A pinned scene sits under the header, so it starts below it. */
+  padding: calc(var(--header) + clamp(8px, 1svh, 32px)) var(--margin) var(--margin);
   overflow: clip;
 }
 
@@ -161,7 +164,7 @@ onMounted(preload)
 }
 
 .scene--3d-store .scene__art :deep(svg) {
-  max-height: max(300px, calc(100svh - 26rem));
+  max-height: max(280px, calc(100svh - 28rem));
 }
 
 /* Phones and upright tablets: name, drawing, words. */
@@ -192,7 +195,6 @@ onMounted(preload)
   }
 
   .scene--hotelyar > .scene__art {
-    order: 1;
     margin-bottom: 0;
   }
 }
@@ -205,20 +207,29 @@ onMounted(preload)
 }
 
 /* A phone held sideways: words beside the drawing, one screen each. */
-@media (orientation: landscape) and (max-height: 599px) {
+@media (orientation: landscape) and (max-height: 599px) and (min-width: 600px) {
   .scene {
     display: grid;
     grid-template-columns: repeat(12, minmax(0, 1fr));
     grid-template-rows: auto 1fr;
     gap: 16px 24px;
     min-height: 100svh;
-    padding-block: 24px;
+    padding-block: calc(var(--header) + 4px) 8px;
   }
 
   .scene > .scene__name {
     grid-column: 1 / 6;
     grid-row: 1;
-    font-size: clamp(2rem, 6vw, 4rem);
+    font-size: clamp(1.75rem, 5vw, 3rem);
+  }
+
+  .scene__role {
+    margin-top: 8px;
+  }
+
+  .scene__links {
+    row-gap: 0;
+    margin-top: 8px;
   }
 
   .scene > .scene__info {
@@ -235,7 +246,7 @@ onMounted(preload)
   }
 
   .scene .scene__art :deep(svg) {
-    max-height: calc(100svh - 48px);
+    max-height: calc(100svh - var(--header) - 40px);
   }
 
   .scene__line {
@@ -244,7 +255,7 @@ onMounted(preload)
 
   .scene--raya-ui > .scene__art {
     grid-column: 1 / 8;
-    max-width: calc((100svh - 180px) * 1.95);
+    max-width: calc((100svh - 210px) * 1.95);
   }
 
   .scene--raya-ui > .scene__name,
@@ -254,7 +265,7 @@ onMounted(preload)
 
   .scene--hotelyar > .scene__art {
     align-self: end;
-    margin-bottom: -24px;
+    margin-bottom: -16px;
   }
 
   /* The rail needs the whole width. */
@@ -275,7 +286,7 @@ onMounted(preload)
   }
 
   .scene--3d-store .scene__art :deep(svg) {
-    max-height: calc(100svh - 12rem);
+    max-height: calc(100svh - 12rem - var(--header));
   }
 }
 </style>

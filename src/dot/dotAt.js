@@ -10,7 +10,7 @@ export const ARRIVE_AT = 0.6
 export const LEAVE_AT = 0.35
 export const ARC = 0.12
 // A phone held sideways: a section fills the screen, so its station can sit near either edge.
-export const SHORT = { height: 600, arrive: 0.9, leave: 0.08 }
+export const SHORT = { height: 600, arrive: 0.9, leave: 0.18 }
 
 const clamp = (value, min, max) => Math.min(Math.max(value, min), max)
 const mix = (a, b, p) => a + (b - a) * p

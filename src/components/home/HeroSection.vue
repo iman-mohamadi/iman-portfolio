@@ -1,6 +1,7 @@
 <script setup>
 import { ref } from 'vue'
 import DottedName from '../ui/DottedName.vue'
+import TossButton from '../ui/TossButton.vue'
 import { useDotStation } from '../../dot/useDotStation.js'
 import { profile } from '../../content/site.js'
 
@@ -20,6 +21,7 @@ useDotStation({ id: 'hero', el: () => name.value.element(), order: 1, grab: true
         <DottedName class="name__line" :text="first" :origin="column" plain />
         <DottedName ref="name" class="name__line" :text="last" :origin="column" station="hero" />
       </h1>
+      <TossButton />
     </div>
 
     <div class="intro">
@@ -43,7 +45,7 @@ useDotStation({ id: 'hero', el: () => name.value.element(), order: 1, grab: true
   justify-content: flex-end;
   gap: clamp(32px, 6svh, 80px);
   /* The header is the rest of the first screen. */
-  min-height: calc(100svh - 76px);
+  min-height: calc(100svh - var(--header));
   padding: 32px var(--margin) var(--margin);
 }
 

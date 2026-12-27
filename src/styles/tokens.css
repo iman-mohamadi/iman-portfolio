@@ -25,4 +25,18 @@
   --margin: clamp(20px, 4vw, 64px);
   --gap-section: clamp(120px, 22vh, 260px);
   --radius-tile: 12px;
+  --header: 56px;
+}
+
+@media (pointer: coarse) {
+  :root {
+    --header: 64px;
+  }
+}
+
+/* Heavily zoomed: the header scrolls away, or it would take a third of the screen. */
+@media (max-width: 599px) and (max-height: 479px) {
+  :root {
+    --header: 0px;
+  }
 }

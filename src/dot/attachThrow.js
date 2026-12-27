@@ -9,6 +9,7 @@ export function attachThrow(zone) {
   const thrower = createThrow()
   let shown = null // where the dot was last placed, while it can be grabbed
   let near = null // latest mouse position, for the one-time lean
+  let asked = false // the toss button was pressed
 
   const point = (event) => ({ x: event.clientX, y: event.clientY })
 
@@ -34,6 +35,8 @@ export function attachThrow(zone) {
   zone.addEventListener('pointerup', up)
   zone.addEventListener('pointercancel', up)
   window.addEventListener('pointermove', watch)
+  const ask = () => (asked = true)
+  window.addEventListener('dot:toss', ask)
 
   return {
     // `grabbable`: the scroll position has the dot resting on a station that allows it.
@@ -51,6 +54,12 @@ export function attachThrow(zone) {
           thrower.nudge(((near.x - path.x) / distance) * push, ((near.y - path.y) / distance) * push, path)
         }
       }
+      // Up and to the left, hard enough to see; the spring brings it home.
+      if (asked && grabbable && !thrower.body.mode) {
+        leaned = true
+        thrower.nudge(-28, -32, path)
+      }
+      asked = false
       return thrower.step(frames, path, view)
     },
 
@@ -69,6 +78,7 @@ export function attachThrow(zone) {
       zone.removeEventListener('pointerup', up)
       zone.removeEventListener('pointercancel', up)
       window.removeEventListener('pointermove', watch)
+      window.removeEventListener('dot:toss', ask)
       zone.style.visibility = 'hidden'
     },
   }
