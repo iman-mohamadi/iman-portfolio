@@ -2,6 +2,9 @@
 import Reveal from '../ui/Reveal.vue'
 import Drawing from '../ui/Drawing.vue'
 import HotelyarArt from './HotelyarArt.vue'
+import RayaArt from './RayaArt.vue'
+import StoreArt from './StoreArt.vue'
+import CityArt from './CityArt.vue'
 import WoodcoderArt from './WoodcoderArt.vue'
 import { ui } from '../../content/site.js'
 import { crops } from '../ui/crops.js'
@@ -15,11 +18,15 @@ defineProps({ project: { type: Object, required: true } })
     <Reveal as="h3" class="scene__name">{{ project.name }}</Reveal>
     <WoodcoderArt v-if="project.slug === 'woodcoder'" class="scene__art" />
     <HotelyarArt v-else-if="project.slug === 'hotelyar'" class="scene__art" />
+    <RayaArt v-else-if="project.slug === 'raya-ui'" class="scene__art" />
+    <StoreArt v-else-if="project.slug === '3d-store'" class="scene__art" />
+    <CityArt v-else-if="project.slug === '3d-city'" class="scene__art" />
     <Drawing v-else class="scene__art" :name="project.slug" :crop="crops[project.slug]" />
     <div class="scene__info">
       <p class="scene__line">{{ project.line }}</p>
       <p class="scene__role">{{ project.role }}, {{ project.context }}</p>
       <ul class="scene__links">
+        <li v-if="project.drive"><a :href="project.drive.url">{{ project.drive.label }}</a></li>
         <li>
           <RouterLink :to="`/work/${project.slug}`">{{ ui.viewProject }}<span class="sr-only">: {{ project.name }}</span></RouterLink>
         </li>
@@ -96,6 +103,21 @@ defineProps({ project: { type: Object, required: true } })
   grid-column: 9 / -1;
 }
 
+/* White page: the orange is the dot, which floods it and leaves again. */
+.scene--raya-ui {
+  --mute: var(--ink);
+  position: relative;
+  isolation: isolate;
+  background: var(--paper);
+  color: var(--ink);
+}
+
+.scene--raya-ui.is-inverted {
+  --mute: var(--paper);
+  background: var(--ink);
+  color: var(--paper);
+}
+
 /* The building stands on the bottom edge of the screen. */
 .scene--hotelyar .scene__art {
   align-self: end;
@@ -128,13 +150,24 @@ defineProps({ project: { type: Object, required: true } })
   mix-blend-mode: difference;
 }
 
-/* The rail runs the whole width. */
-.scene--3d-store .scene__art {
-  grid-column: 3 / -1;
+/* The rail runs the whole width, so the words sit above it, beside the name. */
+.scene--3d-store .scene__name {
+  grid-column: 1 / 10;
 }
 
 .scene--3d-store .scene__info {
-  grid-column: 1 / 4;
+  grid-column: 10 / -1;
+  grid-row: 1;
+  align-self: start;
+}
+
+.scene--3d-store .scene__art {
+  grid-column: 1 / -1;
+  align-self: end;
+}
+
+.scene--3d-store .scene__art :deep(svg) {
+  max-height: max(300px, calc(100svh - 26rem));
 }
 
 /* Phones and upright tablets: name, drawing, words. */
@@ -153,6 +186,11 @@ defineProps({ project: { type: Object, required: true } })
 
   .scene > .scene__info {
     align-self: stretch;
+  }
+
+  /* Controls keep the page margins; only pictures run to the edges. */
+  .scene--raya-ui > .scene__art {
+    margin-inline: 0;
   }
 
   .scene--hotelyar {

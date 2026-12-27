@@ -82,6 +82,7 @@ function createStage() {
   function tick() {
     if (!dirty || !current?.visible || lost || document.hidden) return
     renderer.render(scene, camera)
+    current.container.dataset.drawCalls = renderer.info.render.calls
     frames++
     dirty = false
     reveal(current, true)
@@ -90,9 +91,11 @@ function createStage() {
   function onLost(event) {
     event.preventDefault() // asks the browser to give the context back
     lost = true
+    current?.container.classList.add('is-lost')
     if (current) reveal(current, false)
   }
   function onRestored() {
+    for (const view of views) view.container.classList.remove('is-lost')
     lost = false
     dirty = true
   }

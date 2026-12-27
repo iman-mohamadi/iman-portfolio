@@ -42,7 +42,8 @@ test.describe('without JavaScript', () => {
     await page.goto('/')
     for (const project of projects) await expect(page.getByRole('heading', { name: project.name, exact: true })).toBeVisible()
     for (const set of skills) await expect(page.getByRole('heading', { name: set.group, exact: true })).toBeVisible()
-    await expect(page.locator('.drawing svg')).toHaveCount(projects.length)
+    await expect(page.locator('.drawing svg')).toHaveCount(projects.length - 1) // Raya UI is real controls, not a drawing
+    await expect(page.locator('.scene--raya-ui .part')).toHaveCount(7)
   })
 })
 

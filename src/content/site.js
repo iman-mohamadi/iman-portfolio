@@ -38,6 +38,7 @@ export const projects = [
     slug: 'raya-ui', name: 'Raya UI', chapter: true, field: 'accent',
     stack: ['Vue 3', 'Nuxt 4', 'TypeScript', 'Reka UI'], url: 'https://raya-ui.com', context: 'Open source',
     line: 'Thirty components, one command.',
+    install: 'npx raya-ui@latest add wheel-picker',
     text: 'My open-source library of 30 Vue components with its own npm command-line tool.',
     role: 'Creator and maintainer',
     details: ['Components install into a project through a command-line tool on npm.', 'Full file manager with drag and drop, keyboard navigation, conflict handling and right-to-left layouts.', '115 unit and component tests, plus Playwright accessibility, visual and performance suites.'],
@@ -54,6 +55,7 @@ export const projects = [
     slug: '3d-city', name: 'Interactive 3D City', chapter: true, field: 'light',
     stack: ['JavaScript', 'Three.js', 'Rapier', 'Vite'], url: 'https://github.com/iman-mohamadi/portfolio', context: 'Personal project',
     line: 'A portfolio you can drive.',
+    drive: { label: 'Drive the full city', url: 'https://car.iman-mhmdi.ir/' },
     text: 'Drivable city with rigid-body car physics, traffic, weather and a day and night cycle.',
     role: 'Design and development',
     details: ['Instanced rendering, distance culling and adaptive resolution keep it fast across devices.', 'A 2D version loads when WebGL is missing.', 'Every push is built and smoke-tested in GitHub Actions.'],
@@ -108,4 +110,10 @@ export const ui = {
   backToTop: 'Back to top',
   resize: { label: 'Width of the drawer unit', drawers: 'drawers' },
   booking: { label: 'Choose nights', floor: 'Floor', night: 'Night' },
+  rail: { label: 'Browse the rail', items: ['Striped shirt', 'T-shirt', 'Hoodie'] },
+  raya: {
+    copy: 'Copy the install command', copied: 'Copied', dark: 'Dark mode', check: 'Checkbox', slider: 'Slider',
+    input: 'Input', hint: 'Type here', tabs: 'About the library', tabNames: ['CLI', 'Files', 'Tests'],
+    radio: 'Radio group', options: ['First', 'Second', 'Third'],
+  },
 }
