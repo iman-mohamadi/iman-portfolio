@@ -43,6 +43,10 @@ useMotion(({ reduced }) => {
   pointer-events: none;
 }
 
+.dot.is-ink {
+  background: var(--ink);
+}
+
 .grab {
   position: fixed;
   top: 0;

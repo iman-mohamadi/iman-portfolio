@@ -47,7 +47,10 @@ export function startEngine(dot, { zone, debug } = {}) {
     const frames = gsap.ticker.deltaRatio()
     const home = list.find((s) => s.id === state?.at)
     // While thrown, the travelling dot is out and no station shows its own element.
-    const thrown = hand.step(frames, path, view, Boolean(home?.grab))
+    // `grab` and `ink` may depend on what the station is doing at the moment.
+    const is = (value) => (typeof value === 'function' ? value() : Boolean(value))
+    const grabbable = is(home?.grab)
+    const thrown = hand.step(frames, path, view, grabbable)
     const at = thrown ? null : (state?.at ?? null)
 
     // Hand-over: in this one frame the dot hides and the station's element shows, or back.
@@ -55,13 +58,17 @@ export function startEngine(dot, { zone, debug } = {}) {
       const hidden = state && station.id !== at ? 'hidden' : ''
       if (station.el.style.visibility !== hidden) station.el.style.visibility = hidden
     }
-    if (at !== resting) {
+    // Arriving and leaving follow the scroll: a thrown dot has not left its station.
+    const rest = state?.at ?? null
+    if (rest !== resting) {
       list.find((s) => s.id === resting)?.onLeave?.()
-      list.find((s) => s.id === at)?.onArrive?.()
-      resting = at
+      list.find((s) => s.id === rest)?.onArrive?.()
+      resting = rest
     }
+    // On an orange field the dot is ink.
+    dot.classList.toggle('is-ink', Boolean(thrown) && is(home?.ink))
 
-    hand.place(thrown || home?.grab ? (thrown ? { x: thrown.x, y: thrown.y, size: path.size } : path) : null)
+    hand.place(thrown || grabbable ? (thrown ? { x: thrown.x, y: thrown.y, size: path.size } : path) : null)
 
     if (!state) {
       dot.style.visibility = 'hidden'

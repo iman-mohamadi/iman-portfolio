@@ -108,6 +108,7 @@ export const ui = {
   viewProject: 'View project',
   next: 'Next project',
   backToTop: 'Back to top',
+  contact: { copy: 'Copy email', copied: 'Copied' },
   resize: { label: 'Width of the drawer unit', drawers: 'drawers' },
   booking: { label: 'Choose nights', floor: 'Floor', night: 'Night' },
   rail: { label: 'Browse the rail', items: ['Striped shirt', 'T-shirt', 'Hoodie'] },
