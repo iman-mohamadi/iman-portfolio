@@ -7,7 +7,7 @@ import { crops } from '../ui/crops.js'
 import { ui } from '../../content/site.js'
 import { useLive } from '../ui/useLive.js'
 import { useDotStation } from '../../dot/useDotStation.js'
-import { duration, ease, gsap, ScrollTrigger } from '../../motion/index.js'
+import { duration, ease, gsap, ScrollTrigger, visit } from '../../motion/index.js'
 import { useMotion } from '../../motion/useMotion.js'
 import { mountStage } from '../../three/mountStage.js'
 import { drawerAt, drawersAt, drawersFor, NARROW, stepFor, STEPS, WIDE, widthFor } from '../../scenes/woodcoder.js'
@@ -220,10 +220,11 @@ useMotion((conditions) => {
   } else {
     draw(0)
     const time = { drawn: 0, stretch: 0 }
-    gsap
+    const play = gsap
       .timeline({ scrollTrigger: { trigger: root.value, start: 'top 75%', once: true } })
       .to(time, { drawn: 1, duration: duration.scene, ease: ease.scrub, onUpdate: () => draw(time.drawn) })
       .to(time, { stretch: 1, duration: duration.scene, ease: ease.scene, onUpdate: () => scrollTo(stretch(time.stretch)) }, '+=0.3')
+    if (visit.returning) play.progress(1)
   }
 
   return () => {

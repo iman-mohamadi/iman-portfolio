@@ -50,8 +50,9 @@ ul {
 li {
   padding-top: 16px;
   border-top: 1px solid var(--ink);
-  font-size: clamp(1.125rem, 1.6vw, 1.75rem);
-  line-height: 1.35;
+  font-size: clamp(1.375rem, 2.4vw, 2.5rem);
+  letter-spacing: -0.02em;
+  line-height: 1.25;
   text-wrap: pretty;
 }
 </style>

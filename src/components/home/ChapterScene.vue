@@ -167,6 +167,21 @@ onMounted(preload)
   max-height: max(280px, calc(100svh - 28rem));
 }
 
+/* The car is small in a big city, so the city takes more of the screen. */
+.scene--3d-city .scene__art {
+  grid-column: 3 / -1;
+  margin-bottom: calc(-1 * var(--margin));
+}
+
+.scene--3d-city .scene__art :deep(svg) {
+  max-height: max(360px, 100svh - 15.5rem);
+}
+
+.scene--3d-city .scene__info {
+  position: relative;
+  z-index: 1;
+}
+
 /* Phones and upright tablets: name, drawing, words. */
 @media (max-width: 833px), (orientation: portrait) {
   .scene {

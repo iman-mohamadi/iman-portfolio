@@ -66,7 +66,9 @@ export function depart(event, source) {
   const inner = core(art(source))
   if (!inner) return
   const from = boxOf(inner)
-  if (from.top >= window.innerHeight || from.top + from.height <= 0) return // nothing to keep
+  // With less than half the drawing on screen there is nothing to keep, only an empty field to show.
+  const seen = Math.min(window.innerHeight, from.top + from.height) - Math.max(0, from.top)
+  if (seen < from.height / 2) return
 
   const area = source.getBoundingClientRect()
   const layer = div('flight', document.body)
@@ -84,10 +86,13 @@ export function depart(event, source) {
 
   const copy = source.cloneNode(true)
   copy.querySelector('.raya__flood')?.remove()
+  copy.querySelector('.raya__anchor')?.remove()
+  // The copy shows the finished scene, however far the scroll had built it.
+  for (const part of copy.querySelectorAll('.part')) part.style.removeProperty('--in')
   // The canvas copies empty, so the drawing it stands on shows instead.
   for (const canvas of copy.querySelectorAll('canvas')) canvas.remove()
   for (const element of [copy, ...copy.querySelectorAll('*')]) {
-    element.classList.remove('is-3d', 'is-ready', 'is-live', 'is-turning', 'is-waiting')
+    element.classList.remove('is-3d', 'is-ready', 'is-live', 'is-turning', 'is-covered', 'is-waiting')
     if (element.hasAttribute('data-station') || element.hasAttribute('data-dot')) element.style.visibility = ''
   }
   fix(copy, area)
@@ -133,13 +138,16 @@ export function arrive(page) {
 
     const how = { duration: duration.scene, ease: ease.scene, scale: true }
     const rest = [...copy.children].filter((child) => !child.contains(moving))
+    // Taking the drawing out of the flow must not pull the words into its place.
+    for (const [child, box] of rest.map((child) => [child, child.getBoundingClientRect()])) fix(child, box)
     fix(moving, frame)
     const words = page.querySelectorAll('[data-arrive]')
 
     if (stain) gsap.to(stain, { opacity: 0, duration: duration.move, ease: ease.quick })
     gsap
       .timeline({ onComplete: cancel })
-      .to(rest, { opacity: 0, y: -24, duration: duration.quick, ease: ease.quick }, 0)
+      // The old words last until the drawing starts to move, so no frame is ever empty.
+      .to(rest, { opacity: 0, y: -24, duration: duration.quick * 1.5, ease: ease.scrub }, duration.quick / 2)
       .add(Flip.fit(moving, landing, how), 0)
       .add(Flip.fit(plate, floor, how), 0)
       .to(backdrop, { opacity: 0, duration: duration.move, ease: ease.quick }, duration.quick)

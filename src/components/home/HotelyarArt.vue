@@ -6,7 +6,7 @@ import { crops } from '../ui/crops.js'
 import { ui } from '../../content/site.js'
 import { useLive } from '../ui/useLive.js'
 import { useDotStation } from '../../dot/useDotStation.js'
-import { duration, ease, gsap, ScrollTrigger } from '../../motion/index.js'
+import { duration, ease, gsap, ScrollTrigger, visit } from '../../motion/index.js'
 import { useMotion } from '../../motion/useMotion.js'
 import {
   centre, CIRCLE, COLS, colAt, dragEdges, DRAWN, edges, lightsAt, onGrid, PILL, rowAt, ROWS, shape, WINDOW, windowX, windowY,
@@ -151,11 +151,16 @@ useMotion((conditions) => {
 
   // The ink opens upward and outward from the ground line under the hotel, taking the
   // drawing with it: its white lines only exist on the dark.
+  // Sizes are kept between resizes: reading them on every scroll update forced a layout.
+  let size = null
+  const resizes = new ResizeObserver(() => (size = null))
+  resizes.observe(scene)
   const night = (k) => {
-    const top = (1 - k) * scene.offsetHeight
+    size ??= { height: scene.offsetHeight, top: root.value.offsetTop }
+    const top = (1 - k) * size.height
     scene.style.setProperty('--ink-top', `${top}px`)
     scene.style.setProperty('--ink-side', `${(1 - k) * 25}%`)
-    const hidden = Math.max(0, top - root.value.offsetTop)
+    const hidden = Math.max(0, top - size.top)
     root.value.style.clipPath = k < 1 ? `inset(${hidden}px 0 0 0)` : ''
   }
   const arrive = (p) => {
@@ -183,19 +188,24 @@ useMotion((conditions) => {
       onRefresh: (self) => arrive(self.progress),
     })
   } else {
-    arrive(0)
+    // Stacked, the words sit where the ink would rise through them: it is night already,
+    // and only the windows come on.
+    night(1)
+    light(0)
     const time = { p: 0 }
-    gsap.to(time, {
+    const play = gsap.to(time, {
       p: 1,
       duration: duration.scene * 1.5,
       ease: ease.scrub,
-      onUpdate: () => arrive(time.p),
+      onUpdate: () => light(time.p),
       scrollTrigger: { trigger: scene, start: 'top 60%', once: true },
     })
+    if (visit.returning) play.progress(1)
   }
 
   return () => {
     pin = null
+    resizes.disconnect()
     night(1)
     light(1)
     scene.classList.remove('is-turning')

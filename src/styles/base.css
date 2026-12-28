@@ -166,6 +166,10 @@ main:focus,
   .dot.is-ink {
     background: var(--accent);
   }
+
+  .dot {
+    mix-blend-mode: normal !important;
+  }
 }
 
 /* The copy of a scene that travels to its case page (motion/transition.js). Under the dot. */

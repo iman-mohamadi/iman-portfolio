@@ -41,6 +41,12 @@ useMotion(({ reduced }) => {
   background: var(--accent);
   visibility: hidden;
   pointer-events: none;
+  /* Behind the words without being under the page: see engine.js. */
+  mix-blend-mode: darken;
+}
+
+.dot.is-over-ink {
+  mix-blend-mode: lighten;
 }
 
 .dot.is-ink {

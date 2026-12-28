@@ -5,13 +5,13 @@ import { onBeforeUnmount, onMounted, ref } from 'vue'
 import Drawing from '../ui/Drawing.vue'
 import { crops } from '../ui/crops.js'
 import { useDotStation } from '../../dot/useDotStation.js'
-import { duration, ease, gsap, ScrollTrigger } from '../../motion/index.js'
+import { duration, ease, gsap, ScrollTrigger, visit } from '../../motion/index.js'
 import { useMotion } from '../../motion/useMotion.js'
 import { toDrawing } from '../../three/iso.js'
 import { mountStage } from '../../three/mountStage.js'
 import { BUILDINGS, CENTRE, poseAt, riseAt, sceneAt } from '../../scenes/city.js'
 
-const MARKER = 24 // the dot's size on the road, in drawing units
+const MARKER = 34 // the dot's size on the road, in drawing units
 const YAW = (3 * Math.PI) / 180
 const START = poseAt(0)
 
@@ -145,10 +145,11 @@ useMotion(({ reduced, pinned }) => {
       onRefresh: (self) => up(self.progress),
     })
   } else {
-    gsap
+    const play = gsap
       .timeline({ scrollTrigger: { trigger: root.value, start: 'top 60%', once: true } })
       .to(state, { rise: 1, duration: duration.scene * 1.5, ease: ease.scrub, onUpdate: render })
       .to(state, { p: 1, duration: duration.scene * 5, ease: ease.scrub, onUpdate: render }, '-=0.4')
+    if (visit.returning) play.progress(1)
   }
 
   return () => {

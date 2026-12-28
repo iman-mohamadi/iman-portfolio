@@ -11,6 +11,13 @@ async function settled(page) {
   await expect.poll(() => masks(page).count()).toBeGreaterThan(0)
 }
 
+// Gone back to: everything is shown as it was left, so nothing is split to reveal again.
+async function returned(page) {
+  await expect(page.locator('.hero')).toBeVisible()
+  await page.waitForFunction(() => window.__motion?.().lenis)
+  await expect(masks(page)).toHaveCount(0)
+}
+
 const follow = (page, href) => page.evaluate((href) => document.querySelector(`a[href="${href}"]`).click(), href)
 
 test('visiting a case page five times leaves nothing behind', async ({ page }) => {
@@ -21,8 +28,8 @@ test('visiting a case page five times leaves nothing behind', async ({ page }) =
   await follow(page, '/work/woodcoder')
   await expect(page.locator('.show .drawing')).toHaveClass(/is-3d/)
   await page.goBack()
-  await expect(page.locator('.hero')).toBeVisible()
-  await settled(page)
+  await returned(page)
+  await page.waitForTimeout(500)
 
   const home = await running(page)
   expect(home.triggers).toBeGreaterThan(0)
@@ -36,8 +43,7 @@ test('visiting a case page five times leaves nothing behind', async ({ page }) =
     expect(await running(page), `case page, visit ${visit}`).toEqual(project)
 
     await page.goBack()
-    await expect(page.locator('.hero')).toBeVisible()
-    await settled(page)
+    await returned(page)
     await expect.poll(() => running(page), `home, visit ${visit}`).toEqual(home)
   }
 })

@@ -23,6 +23,9 @@ export const media = {
   pinned: '(min-width: 834px) and (min-height: 600px) and (orientation: landscape) and (prefers-reduced-motion: no-preference)',
 }
 
+// True for a moment after Back or Forward: what has been seen does not play its entrance again.
+export const visit = { returning: false }
+
 // The running Lenis instance, or null when motion is reduced.
 export const scroll = { lenis: null }
 

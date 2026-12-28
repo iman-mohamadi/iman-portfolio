@@ -53,6 +53,7 @@ function render() {
   const y = from.y + (to.y - from.y) * at.y - at.lift * to.size + (size * (1 - sy)) / 2
   ball.value.style.transform = `translate(${x - BASE / 2}px, ${y - BASE / 2}px) scale(${(size / BASE) * sx}, ${(size / BASE) * sy})`
   ball.value.firstElementChild.style.opacity = at.ink
+  section.value.classList.toggle('is-flooded', at.flood > 0.9)
 }
 
 function build() {
@@ -78,7 +79,7 @@ useDotStation({
   el: ball,
   order: 11,
   // Early enough that the dot is waiting before the flood starts, and has time to take it back.
-  arrive: () => (moving.value ? section.value.getBoundingClientRect().top + window.scrollY - window.innerHeight * 0.4 : null),
+  arrive: () => (moving.value ? section.value.getBoundingClientRect().top + window.scrollY - window.innerHeight * 0.75 : null),
   onLeave: () => timeline?.pause(0),
   grab: landed, // it can be thrown once it is home on the i
   ink: () => at.ink > 0.5,
@@ -113,7 +114,7 @@ useMotion(({ reduced }, context) => {
       timeline = build()
       ScrollTrigger.create({
         trigger: section.value,
-        start: 'top 20%',
+        start: 'top 45%', // the orange arrives with the section, not after a blank screen
         onEnter: () => timeline.play(),
         onLeaveBack: () => timeline.reverse(),
         onRefresh: (self) => self.progress > 0 && timeline.play(),
@@ -125,6 +126,7 @@ useMotion(({ reduced }, context) => {
   return () => {
     moving.value = false
     timeline = null
+    section.value.classList.remove('is-flooded')
     Object.assign(at, { flood: 0, ink: 0, x: 0, y: 0, lift: 0, squash: 0 })
     flood.value.style.cssText = ''
   }
@@ -169,8 +171,8 @@ onBeforeUnmount(() => {
   display: flex;
   flex-direction: column;
   justify-content: flex-end;
-  min-height: 100svh;
-  padding: var(--gap-section) var(--margin) var(--margin);
+  min-height: calc(100svh - var(--header));
+  padding: clamp(64px, 12vh, 160px) var(--margin) var(--margin);
 }
 
 /* With motion the orange arrives from the dot. */

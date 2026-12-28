@@ -8,8 +8,8 @@ import SiteFooter from './components/layout/SiteFooter.vue'
 import TheDot from './dot/TheDot.vue'
 import { useSmoothScroll } from './motion/useSmoothScroll.js'
 import { redirect } from './motion/transition.js'
-import { gsap } from './motion/index.js'
-import { skipLink } from './content/site.js'
+import { gsap, visit } from './motion/index.js'
+import { profile, skipLink } from './content/site.js'
 
 useSmoothScroll()
 
@@ -19,6 +19,11 @@ const announced = ref('')
 let settle = null
 let again = null
 let stop = null
+let unlisten = null
+// Back and forward are heard from the router's history before the navigation starts; a
+// followed link is never one of those.
+let popped = false
+let heard = null
 
 function focusPage(to, from) {
   // Gone back to the page we came from: focus returns to the link that was followed.
@@ -34,6 +39,11 @@ function focusPage(to, from) {
 }
 
 onMounted(() => {
+  unlisten = router.options.history.listen(() => (popped = true))
+  heard = router.beforeResolve(() => {
+    visit.returning = popped
+    popped = false
+  })
   stop = router.afterEach((to, from) => {
     if (from === START_LOCATION || to.path === from.path) return
     redirect(to.path)
@@ -44,12 +54,16 @@ onMounted(() => {
   })
 })
 onBeforeUnmount(() => {
+  unlisten?.()
+  heard?.()
   stop?.()
   settle?.kill()
   again?.kill()
 })
 
 useHead({
+  // One description for every page; the launch step writes one per page.
+  meta: [{ name: 'description', content: profile.statement }],
   link: [{ rel: 'preload', as: 'font', type: 'font/woff2', href: fontUrl, crossorigin: '' }],
 })
 </script>

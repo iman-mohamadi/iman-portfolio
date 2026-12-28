@@ -5,7 +5,7 @@ import { computed, onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue'
 import { ui } from '../../content/site.js'
 import { useLive } from '../ui/useLive.js'
 import { useDotStation } from '../../dot/useDotStation.js'
-import { duration, ease, gsap, ScrollTrigger } from '../../motion/index.js'
+import { duration, ease, gsap, ScrollTrigger, visit } from '../../motion/index.js'
 import { useMotion } from '../../motion/useMotion.js'
 import {
   CENTRE, CIRCLE, COUNT, GARMENTS, garmentOf, hangAt, HOOK, nearest, PIVOT_Y, SEED, snapped, SPACING, still, swing, TOP,
@@ -151,8 +151,9 @@ useDotStation({
     view.landed = true
     if (pin) return
     // Stacked layouts play it once: the shirt forms, then the sale.
-    morphTo(1, { duration: duration.scene, ease: ease.scene })
     soon?.kill()
+    if (visit.returning) return morphTo(1)
+    morphTo(1, { duration: duration.scene, ease: ease.scene })
     soon = gsap.delayedCall(duration.scene + 0.6, sell)
   },
   onLeave: () => {
@@ -235,13 +236,14 @@ useMotion((conditions) => {
   } else {
     enter(0)
     const time = { p: 0 }
-    gsap.to(time, {
+    const play = gsap.to(time, {
       p: 1,
       duration: duration.scene * 1.4,
       ease: ease.scrub,
       onUpdate: () => enter(time.p),
       scrollTrigger: { trigger: root.value, start: 'top 75%', once: true },
     })
+    if (visit.returning) play.progress(1)
   }
 
   return () => {

@@ -163,21 +163,28 @@ ol::before {
 
 .years {
   color: var(--mute);
+  font-size: clamp(2rem, 4.4vw, 4.5rem);
+  font-weight: var(--weight-display);
+  letter-spacing: var(--tracking-heading);
+  line-height: 1;
 }
 
 h3 {
-  margin-top: 8px;
+  margin-top: 16px;
   font-size: clamp(1.5rem, 2.4vw, 2.5rem);
 }
 
 .company {
   margin-top: 4px;
+  font-size: clamp(1.125rem, 1.5vw, 1.5rem);
   font-weight: 500;
 }
 
 .text {
   max-width: 24em;
   margin-top: 12px;
+  font-size: clamp(1.125rem, 1.5vw, 1.5rem);
+  text-wrap: pretty;
 }
 
 @media (min-width: 834px) {

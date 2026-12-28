@@ -62,8 +62,7 @@ useMotion(({ reduced }, context) => {
 .statement {
   display: flex;
   align-items: center;
-  min-height: 90svh;
-  padding: var(--gap-section) var(--margin);
+  padding: var(--gap-section) var(--margin) clamp(48px, 8vh, 96px);
 }
 
 h2 {
@@ -100,13 +99,14 @@ h2 {
 /* Large enough to fill a tall screen. */
 @media (max-width: 599px) {
   h2 {
-    font-size: 11.5vw;
+    font-size: 10.6vw;
+    text-wrap: pretty;
   }
 }
 
 @media (min-width: 834px) {
   .statement {
-    min-height: 120svh;
+    min-height: 90svh;
   }
 }
 </style>

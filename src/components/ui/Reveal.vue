@@ -2,14 +2,14 @@
 // A heading that slides up line by line from a mask. It is plain visible text until
 // this runs, and only headings still below the screen are ever hidden.
 import { ref } from 'vue'
-import { duration, ease, gsap, SplitText, stagger } from '../../motion/index.js'
+import { duration, ease, gsap, SplitText, stagger, visit } from '../../motion/index.js'
 import { useMotion } from '../../motion/useMotion.js'
 
 defineProps({ as: { type: String, default: 'h2' } })
 const el = ref(null)
 
 useMotion(({ reduced }, context) => {
-  if (reduced) return
+  if (reduced || visit.returning) return
   let cancelled = false
 
   document.fonts.ready.then(() => {

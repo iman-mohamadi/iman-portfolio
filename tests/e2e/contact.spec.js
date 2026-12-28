@@ -19,7 +19,7 @@ async function approach(page) {
   await open(page)
   const { height } = page.viewportSize()
   await scrollTo(page, (await sectionTop(page)) - height, 900)
-  await scrollTo(page, (await sectionTop(page)) - height * 0.3, 700)
+  await scrollTo(page, (await sectionTop(page)) - height * 0.6, 700)
 }
 async function toEnd(page) {
   await approach(page)
@@ -60,7 +60,7 @@ test('the dot floods the page, turns ink and lands on the i, and takes it all ba
   ])
   expect(Math.abs(floodEnd - pageEnd)).toBeLessThanOrEqual(2) // scrollHeight is a whole number
 
-  await scrollTo(page, (await sectionTop(page)) - page.viewportSize().height * 0.3, 3000)
+  await scrollTo(page, (await sectionTop(page)) - page.viewportSize().height * 0.6, 3000)
   const back = await ball(page)
   expect(back).toMatchObject({ shown: true, ink: 0, flooded: false })
   expect(back.fromSeed).toBeLessThan(1)

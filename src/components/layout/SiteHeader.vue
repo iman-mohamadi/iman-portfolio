@@ -1,5 +1,8 @@
 <script setup>
+import { onBeforeUnmount, onMounted, ref } from 'vue'
 import { useRoute } from 'vue-router'
+import { gsap } from 'gsap'
+import { toneAt } from '../../dot/fields.js'
 import { profile, ui } from '../../content/site.js'
 
 const links = [
@@ -10,6 +13,16 @@ const links = [
 
 const route = useRoute()
 
+// The header takes the colour of whatever is passing under it, so it is never a white bar.
+const header = ref(null)
+function tint() {
+  const box = header.value.getBoundingClientRect()
+  const tone = toneAt(box.width / 2, box.bottom + 1)
+  if (header.value.dataset.tone !== tone) header.value.dataset.tone = tone
+}
+onMounted(() => gsap.ticker.add(tint))
+onBeforeUnmount(() => gsap.ticker.remove(tint))
+
 // The router ignores a link to the address already shown, so scroll there ourselves.
 function again(to) {
   if (route.fullPath === to) document.getElementById(to.split('#')[1])?.scrollIntoView()
@@ -17,7 +30,7 @@ function again(to) {
 </script>
 
 <template>
-  <header class="header">
+  <header ref="header" class="header">
     <RouterLink class="header__name" to="/">{{ profile.name }}</RouterLink>
     <nav>
       <ul>
@@ -30,8 +43,7 @@ function again(to) {
 </template>
 
 <style scoped>
-/* Always there, and solid paper, so it reads the same over paper, ink and orange.
-   The dot is above it. */
+/* Always there and solid, in the colour of the field under it. The dot is above it. */
 .header {
   position: sticky;
   top: 0;
@@ -45,6 +57,20 @@ function again(to) {
   min-height: var(--header);
   padding: 4px var(--margin);
   background: var(--paper);
+}
+
+.header[data-tone='field'] {
+  background: var(--field);
+}
+
+.header[data-tone='ink'] {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.header[data-tone='accent'] {
+  background: var(--accent);
+  color: var(--on-accent);
 }
 
 @media (max-width: 599px) and (max-height: 479px) {

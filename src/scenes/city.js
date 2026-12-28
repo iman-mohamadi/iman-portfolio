@@ -39,7 +39,7 @@ export const ROADS = [
   [196, 38.8, 355, 38.8],
 ]
 
-export const CAR = { scale: 0.85 }
+export const CAR = { scale: 1.1 }
 // The front streets, where no block or tree can hide the car. It starts where the drawing has it.
 const ROUTE = [[205, 106.7], [245.8, 106.7], [245.8, 38.8], [305.5, 38.8], [305.5, 106.7], [380, 106.7]]
 const TURN = 11 // how far before a corner the car starts to turn

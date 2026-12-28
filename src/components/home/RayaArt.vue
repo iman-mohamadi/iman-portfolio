@@ -5,7 +5,7 @@ import { onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue'
 import { projects, ui } from '../../content/site.js'
 import { useLive } from '../ui/useLive.js'
 import { useDotStation } from '../../dot/useDotStation.js'
-import { duration, ease, gsap, ScrollTrigger } from '../../motion/index.js'
+import { duration, ease, gsap, ScrollTrigger, visit } from '../../motion/index.js'
 import { useMotion } from '../../motion/useMotion.js'
 import { floodAt, partAt, SEED, SHRINK, GROW } from '../../scenes/raya.js'
 
@@ -35,12 +35,13 @@ let scene, resizes
 let pin = null
 let progress = 1
 let first = null
+let whole = false // stacked: the parts never leave, the orange only passes behind them
 
 // Everything the scroll decides, from the progress alone.
 function render() {
   if (!moving.on) return
   const parts = root.value.querySelectorAll('.part')
-  parts.forEach((part, i) => part.style.setProperty('--in', partAt(progress, i, parts.length)))
+  parts.forEach((part, i) => part.style.setProperty('--in', whole ? 1 : partAt(progress, i, parts.length)))
   const area = scene.getBoundingClientRect()
   const stage = board.value.getBoundingClientRect()
   const spot = knob.value.getBoundingClientRect()
@@ -52,6 +53,7 @@ function render() {
   if (dot) anchor.value.style.transform = `translate(${dot.x - SEED / 2}px, ${dot.y - SEED / 2}px) scale(${dot.size / SEED})`
   flood.value.style.visibility = wave ? 'visible' : 'hidden'
   if (wave) flood.value.style.clipPath = `circle(${wave.radius}px at ${wave.x}px ${wave.y}px)`
+  scene.classList.toggle('is-covered', progress >= GROW[1] && progress <= SHRINK[0])
   invert()
 }
 
@@ -114,6 +116,7 @@ useMotion(({ reduced, pinned }) => {
   scene = root.value.closest('[data-scene]')
   moving.on = true
   progress = 0
+  whole = !pinned
   const set = (p) => {
     progress = p
     render()
@@ -132,13 +135,14 @@ useMotion(({ reduced, pinned }) => {
     })
   } else {
     const time = { p: 0 }
-    gsap.to(time, {
+    const play = gsap.to(time, {
       p: 1,
-      duration: duration.scene * 2.5,
+      duration: duration.scene * 1.5,
       ease: ease.scrub,
       onUpdate: () => set(time.p),
       scrollTrigger: { trigger: board.value, start: 'top 55%', once: true },
     })
+    if (visit.returning) play.progress(1)
   }
   first = gsap.delayedCall(0, render) // the first placing waits for the layout
 
@@ -147,6 +151,7 @@ useMotion(({ reduced, pinned }) => {
     progress = 1
     moving.on = false
     flood.value.style.visibility = 'hidden'
+    scene.classList.remove('is-covered')
     anchor.value.style.opacity = 0
     for (const part of root.value.querySelectorAll('.part')) part.style.removeProperty('--in')
     invert()

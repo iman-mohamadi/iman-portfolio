@@ -80,7 +80,7 @@ function createStage() {
   }
 
   function tick() {
-    if (!dirty || !current?.visible || lost || document.hidden) return
+    if (!dirty || !current?.visible || !current.ready || lost || document.hidden) return
     renderer.render(scene, camera)
     current.container.dataset.drawCalls = renderer.info.render.calls
     frames++
@@ -114,7 +114,15 @@ function createStage() {
 
     // `root` is a THREE.Group drawn over the SVG inside `container`.
     attach(container, root) {
-      const view = { container, root, svg: container.querySelector('svg'), visible: false }
+      const view = { container, root, svg: container.querySelector('svg'), visible: false, ready: false }
+      // Shaders compile in the background, so the first frame does not stall the scroll.
+      const compiled = renderer
+        .compileAsync(root, camera, scene)
+        .catch(() => {})
+        .then(() => {
+          view.ready = true
+          dirty = true
+        })
       const sizes = new ResizeObserver(() => current === view && fit())
       const sight = new IntersectionObserver(([entry]) => {
         view.visible = entry.isIntersecting
@@ -136,7 +144,7 @@ function createStage() {
           views.delete(view)
           if (current === view) show(null)
           follow()
-          dispose(root)
+          compiled.then(() => dispose(root)) // Three.js throws if a material goes mid-compile
         },
       }
     },

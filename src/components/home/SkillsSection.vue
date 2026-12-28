@@ -80,7 +80,7 @@ const blur = (event) => !event.currentTarget.contains(event.relatedTarget) && cl
 
 <style scoped>
 .skills {
-  padding: var(--gap-section) var(--margin);
+  padding: var(--gap-section) var(--margin) clamp(48px, 8vh, 96px);
 }
 
 h2 {
@@ -101,6 +101,9 @@ ul {
   display: flex;
   flex-wrap: wrap;
   gap: 4px 20px;
+  font-size: clamp(1.125rem, 1.6vw, 1.75rem);
+  font-weight: 500;
+  letter-spacing: -0.02em;
 }
 
 .row {

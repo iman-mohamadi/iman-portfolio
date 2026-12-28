@@ -3,6 +3,7 @@ import { gsap } from 'gsap'
 import { dotAt, hopsFrom } from './dotAt.js'
 import { stations } from './stations.js'
 import { attachThrow } from './attachThrow.js'
+import { areas, inside } from './fields.js'
 
 export const BASE = 100 // px size of the dot element before scaling
 const MAX_STRETCH = 0.25 // scale up to 1.25 / 0.8
@@ -33,22 +34,22 @@ export function startEngine(dot, { zone, debug } = {}) {
       const box = el.getBoundingClientRect()
       if (box.width) rects[id] = { x: box.left + box.width / 2, y: box.top + box.height / 2, size: box.width }
     }
-    return { view, rects }
+    return { view, rects, dark: areas('ink') }
   }
 
   function tick() {
-    const { view, rects } = read()
+    const { view, rects, dark } = read()
     const list = [...stations]
     const hops = hopsFrom(list, rects, view)
     // A page with a single station has no hops: the dot simply stays there.
     const only = list.find((s) => rects[s.id])
     const state = hops.length ? dotAt(hops, view.scrollY, rects) : only ? { at: only.id } : null
 
-    write(list, state, rects, view)
+    write(list, state, rects, view, dark)
     debug?.draw({ hops, rects, state, view })
   }
 
-  function write(list, state, rects, view) {
+  function write(list, state, rects, view, dark) {
     const path = state && (state.at ? rects[state.at] : state) // where the scroll wants the dot
     const frames = gsap.ticker.deltaRatio()
     const home = list.find((s) => s.id === state?.at)
@@ -92,6 +93,8 @@ export function startEngine(dot, { zone, debug } = {}) {
     squash += (target - squash) * Math.min(1, 0.25 * frames)
     if (at || squash < 0.002) squash = 0
     last = place
+    // The dot passes behind words: it only ever darkens paper and lightens ink, so letters stay on top.
+    dot.classList.toggle('is-over-ink', inside(dark, place.x, place.y))
 
     let transform = `translate3d(${place.x - BASE / 2}px, ${place.y - BASE / 2}px, 0)`
     if (squash) {
