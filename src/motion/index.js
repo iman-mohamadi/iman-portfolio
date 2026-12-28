@@ -29,6 +29,14 @@ export const visit = { returning: false }
 // The running Lenis instance, or null when motion is reduced.
 export const scroll = { lenis: null }
 
+// An in-page link travels to its section instead of jumping. A wheel or a swipe takes over.
+export function glide(target) {
+  scroll.lenis.scrollTo(target, {
+    duration: duration.scene,
+    easing: (t) => (t < 0.5 ? 4 * t ** 3 : 1 - (-2 * t + 2) ** 3 / 2),
+  })
+}
+
 let ready = false
 
 // Call from onMounted only: pages are prerendered without a window.

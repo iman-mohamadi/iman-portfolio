@@ -3,6 +3,7 @@ import { onBeforeUnmount, onMounted, ref } from 'vue'
 import { useRoute } from 'vue-router'
 import { gsap } from 'gsap'
 import { toneAt } from '../../dot/fields.js'
+import { glide, scroll } from '../../motion/index.js'
 import { profile, ui } from '../../content/site.js'
 
 const links = [
@@ -25,7 +26,10 @@ onBeforeUnmount(() => gsap.ticker.remove(tint))
 
 // The router ignores a link to the address already shown, so scroll there ourselves.
 function again(to) {
-  if (route.fullPath === to) document.getElementById(to.split('#')[1])?.scrollIntoView()
+  if (route.fullPath !== to) return
+  const hash = `#${to.split('#')[1]}`
+  if (scroll.lenis) glide(hash)
+  else document.querySelector(hash)?.scrollIntoView()
 }
 </script>
 
