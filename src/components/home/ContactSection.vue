@@ -80,7 +80,11 @@ useDotStation({
   order: 11,
   // Early enough that the dot is waiting before the flood starts, and has time to take it back.
   arrive: () => (moving.value ? section.value.getBoundingClientRect().top + window.scrollY - window.innerHeight * 0.75 : null),
-  onLeave: () => timeline?.pause(0),
+  // Scrolled well away: the orange goes at once, however far it had got.
+  onLeave: () => {
+    timeline?.pause(0)
+    render()
+  },
   grab: landed, // it can be thrown once it is home on the i
   ink: () => at.ink > 0.5,
 })
@@ -115,8 +119,8 @@ useMotion(({ reduced }, context) => {
       ScrollTrigger.create({
         trigger: section.value,
         start: 'top 45%', // the orange arrives with the section, not after a blank screen
-        onEnter: () => timeline.play(),
-        onLeaveBack: () => timeline.reverse(),
+        onEnter: () => timeline.timeScale(1).play(),
+        onLeaveBack: () => timeline.timeScale(3).reverse(), // taking it back is not a show
         onRefresh: (self) => self.progress > 0 && timeline.play(),
       })
       render()

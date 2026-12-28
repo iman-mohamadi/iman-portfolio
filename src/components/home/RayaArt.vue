@@ -53,7 +53,9 @@ function render() {
   if (dot) anchor.value.style.transform = `translate(${dot.x - SEED / 2}px, ${dot.y - SEED / 2}px) scale(${dot.size / SEED})`
   flood.value.style.visibility = wave ? 'visible' : 'hidden'
   if (wave) flood.value.style.clipPath = `circle(${wave.radius}px at ${wave.x}px ${wave.y}px)`
-  scene.classList.toggle('is-covered', progress >= GROW[1] && progress <= SHRINK[0])
+  // The header turns orange as soon as the flood reaches it, not only once it covers everything.
+  const under = Math.max(0, 60 - area.top)
+  scene.classList.toggle('is-covered', Boolean(wave) && Math.hypot(area.width / 2 - wave.x, under - wave.y) <= wave.radius)
   invert()
 }
 

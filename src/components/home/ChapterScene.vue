@@ -66,7 +66,7 @@ onMounted(preload)
 .scene__art :deep(svg) {
   width: 100%;
   height: auto;
-  max-height: max(360px, 100svh - 16rem);
+  max-height: max(360px, 100svh - 18.5rem);
 }
 
 .scene__line {
@@ -92,8 +92,10 @@ onMounted(preload)
 }
 
 /* Drawing on the left. */
+/* Real controls, sized by width: narrower on a short screen, so the name stays below the header. */
 .scene--raya-ui .scene__art {
   grid-column: 1 / 9;
+  width: min(100%, max(480px, (100svh - 28rem) * 1.9));
 }
 
 .scene--raya-ui .scene__info {
