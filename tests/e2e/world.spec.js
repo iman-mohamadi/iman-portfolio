@@ -32,16 +32,26 @@ for (const [width, height] of [[1440, 900], [390, 844]]) {
     await expect(world).toBeHidden()
   })
 
-  test(`the skills fly into their places at ${width}px`, async ({ page }) => {
+  test(`each skill group gets the whole screen at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height })
     await open(page)
-    const word = page.locator('.skills .items li').last()
-    const moved = () => word.evaluate((el) => el.style.transform !== '')
-    await page.evaluate(() => scrollTo(0, document.querySelector('.skills').offsetTop - innerHeight))
-    await expect.poll(moved).toBe(true)
-    await word.evaluate((el) => scrollTo(0, el.getBoundingClientRect().top + scrollY - innerHeight * 0.2))
-    await expect.poll(moved).toBe(false)
-    await expect(word).toHaveText(skills.at(-1).items.at(-1))
+    const section = page.locator('.skills')
+    await expect(section).toHaveClass(/is-scene/)
+    const act = (i) =>
+      page.evaluate((i) => {
+        const el = document.querySelector('.skills')
+        scrollTo(0, el.getBoundingClientRect().top + scrollY + ((i + 0.85) / 6) * (el.offsetHeight - innerHeight))
+      }, i)
+
+    for (const [i, set] of skills.entries()) {
+      await act(i)
+      await expect(section.locator('.row.is-on')).toHaveCount(1)
+      await expect(section.locator('.row.is-on h3')).toHaveText(set.group)
+      await expect(page.locator('.dot')).toBeHidden() // the scene's dot is the only one
+      await expect(page.locator('[data-station="skills"]')).toBeVisible()
+      // Every word of the act is whole on the screen.
+      for (const item of set.items) await expect(section.locator('.row.is-on').getByText(item, { exact: true })).toBeInViewport({ ratio: 0.99 })
+    }
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width)
   })
 }
@@ -52,6 +62,7 @@ test('with reduced motion both sections are the plain words', async ({ page }) =
   await expect(page.locator('.ai')).not.toHaveClass(/is-cinema/)
   await expect(page.locator('.world')).toHaveCount(0)
   for (const point of ai.points) await expect(page.getByText(point)).toBeVisible()
-  await page.locator('.skills').scrollIntoViewIfNeeded()
-  await expect(page.locator('.skills [style*="transform"]')).toHaveCount(0)
+  await expect(page.locator('.skills')).not.toHaveClass(/is-scene/)
+  await expect(page.locator('[data-station="skills"]')).toBeHidden()
+  await expect(page.getByRole('heading', { name: skills.at(-1).group })).toBeVisible()
 })

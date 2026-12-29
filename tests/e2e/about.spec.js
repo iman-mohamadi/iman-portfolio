@@ -56,12 +56,20 @@ test('the dot ends the AI title', async ({ page }) => {
   await expect(page.locator('.dot')).toBeHidden()
 })
 
+// Holds the skills scene on one group's act, numbered from 0.
+const act = (page, i) =>
+  page.evaluate((i) => {
+    const section = document.querySelector('.skills')
+    const travel = section.offsetHeight - innerHeight
+    scrollTo(0, section.getBoundingClientRect().top + scrollY + ((i + 0.85) / 6) * travel)
+  }, i)
+
 const lit = (page, list) => page.locator(`.skills ${list} .is-lit`).allTextContents()
 
 test('a skill lights its projects and a project lights its skills', async ({ page }) => {
   await open(page)
-  await scrollTo(page, await topOf(page, '.skills'), 600)
-  await page.getByRole('button', { name: 'Three.js', exact: true }).hover()
+  await act(page, 3)
+  await page.getByRole('button', { name: 'Three.js', exact: true }).hover({ force: true }) // it is in orbit
   expect(await lit(page, '.projects')).toEqual(projects.filter((p) => p.stack.includes('Three.js')).map((p) => p.name))
   await page.getByRole('button', { name: 'Hotelyar' }).hover()
   expect(await lit(page, '.groups')).toEqual(['Nuxt', 'Tailwind CSS'])
@@ -98,7 +106,7 @@ test.describe('on a phone', () => {
     const later = await page.locator('.experience .marker').evaluate((el) => el.style.transform)
     const down = (value) => Number(/translateY\(([\d.]+)px/.exec(value)[1])
     expect(down(later)).toBeGreaterThan(down(early) + 200)
-    await scrollTo(page, await topOf(page, '.skills'), 600)
+    await act(page, 0)
     await page.getByRole('button', { name: 'Tricup' }).tap()
     expect(await lit(page, '.groups')).toEqual(['Next.js', 'Tailwind CSS'])
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390)

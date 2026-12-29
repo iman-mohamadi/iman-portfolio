@@ -5,8 +5,7 @@ import { ref } from 'vue'
 import FullStop from '../ui/FullStop.vue'
 import { ai } from '../../content/site.js'
 import { useDotStation } from '../../dot/useDotStation.js'
-import { useMotion } from '../../motion/useMotion.js'
-import { whenNear } from '../../motion/useNear.js'
+import { useScene } from '../../motion/useNear.js'
 
 const stop = ref(null)
 const root = ref(null)
@@ -30,17 +29,7 @@ useDotStation({
 // One sentence per line.
 const sentences = ai.title.split(/(?<=\.)\s+/).map((s) => s.replace(/\.$/, ''))
 
-useMotion(({ reduced }) => {
-  if (reduced) return
-  const section = root.value
-  // The room is made at once, so nothing below moves when the world arrives.
-  section.classList.add('is-cinema')
-  const stopNear = whenNear(section, () => import('../../three/world.js'), () => section.classList.remove('is-cinema'))
-  return () => {
-    stopNear()
-    section.classList.remove('is-cinema')
-  }
-})
+useScene(root, 'is-cinema', () => import('../../three/world.js'))
 </script>
 
 <template>

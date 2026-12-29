@@ -1,6 +1,6 @@
 import { test, expect } from '@playwright/test'
 
-const IDS = ['hero', 'statement', 'woodcoder', 'hotelyar', 'raya', 'store', 'city', 'more', 'experience', 'ai', 'contact']
+const IDS = ['hero', 'statement', 'woodcoder', 'hotelyar', 'raya', 'store', 'city', 'more', 'experience', 'ai', 'skills', 'contact']
 
 // Waits for the engine to have drawn the current scroll position, then reads what is on screen.
 const snapshot = (page, scrollY) =>
@@ -71,7 +71,7 @@ for (const [width, height] of [[1440, 900], [390, 844]]) {
       previous = { y, now }
     }
 
-    expect(handOvers).toEqual(['hero', 'statement', 'statement', 'woodcoder', 'woodcoder', 'hotelyar', 'hotelyar', 'raya', 'raya', 'store', 'store', 'city', 'city', 'more', 'more', 'experience', 'experience', 'ai', 'ai', 'contact', 'contact', 'ai', 'ai', 'experience', 'experience', 'more', 'more', 'city', 'city', 'store', 'store', 'raya', 'raya', 'hotelyar', 'hotelyar', 'woodcoder', 'woodcoder', 'statement', 'statement', 'hero'])
+    expect(handOvers).toEqual(['hero', 'statement', 'statement', 'woodcoder', 'woodcoder', 'hotelyar', 'hotelyar', 'raya', 'raya', 'store', 'store', 'city', 'city', 'more', 'more', 'experience', 'experience', 'ai', 'ai', 'skills', 'skills', 'contact', 'contact', 'skills', 'skills', 'ai', 'ai', 'experience', 'experience', 'more', 'more', 'city', 'city', 'store', 'store', 'raya', 'raya', 'hotelyar', 'hotelyar', 'woodcoder', 'woodcoder', 'statement', 'statement', 'hero'])
   })
 }
 
@@ -100,14 +100,14 @@ test('with reduced motion there is no dot and every station shows', async ({ pag
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await page.goto('/', { waitUntil: 'networkidle' })
   await expect(page.locator('.dot')).toBeHidden()
-  for (const id of IDS.filter((id) => id !== 'city' && id !== 'contact')) await expect(page.locator(`[data-station="${id}"]`)).toBeVisible()
+  for (const id of IDS.filter((id) => !['city', 'contact', 'skills'].includes(id))) await expect(page.locator(`[data-station="${id}"]`)).toBeVisible()
   await expect(page.locator('.city [data-part="car"]')).toHaveCSS('opacity', '1')
 })
 
 test('?debug=dot outlines the stations and reports the hop', async ({ page }) => {
   await open(page, '/?debug=dot')
   await snapshot(page, 500)
-  await expect(page.locator('svg[data-dot-debug] rect')).toHaveCount(11)
-  await expect(page.locator('svg[data-dot-debug] polyline')).toHaveCount(10)
+  await expect(page.locator('svg[data-dot-debug] rect')).toHaveCount(12)
+  await expect(page.locator('svg[data-dot-debug] polyline')).toHaveCount(11)
   await expect(page.locator('pre[data-dot-debug]')).toContainText(/hop hero -> statement\nprogress 0\.\d{3}/)
 })
