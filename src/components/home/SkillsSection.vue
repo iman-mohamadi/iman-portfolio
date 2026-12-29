@@ -6,11 +6,15 @@ import Reveal from '../ui/Reveal.vue'
 import { projects, skills, ui } from '../../content/site.js'
 import { uses } from '../../scenes/skills.js'
 import { useLive } from '../ui/useLive.js'
+import { useMotion } from '../../motion/useMotion.js'
+import { whenNear } from '../../motion/useNear.js'
 
 const all = skills.flatMap((set) => set.items)
 const used = new Set(all.filter((skill) => projects.some((p) => uses(p, skill))))
 
 const live = useLive()
+const root = ref(null)
+useMotion(({ reduced }) => (reduced ? undefined : whenNear(root.value, () => import('../../motion/skillsFlight.js'))))
 const picked = ref(null) // { skill } or { slug }
 
 const lit = computed(() => {
@@ -37,7 +41,7 @@ const blur = (event) => !event.currentTarget.contains(event.relatedTarget) && cl
 </script>
 
 <template>
-  <section class="skills">
+  <section ref="root" class="skills">
     <Reveal>{{ ui.headings.skills }}</Reveal>
     <div class="body" @pointerleave="leave" @focusout="blur" @keydown.esc="clear">
       <ul class="projects" :aria-label="ui.nav.work">
@@ -80,7 +84,8 @@ const blur = (event) => !event.currentTarget.contains(event.relatedTarget) && cl
 
 <style scoped>
 .skills {
-  padding: var(--gap-section) var(--margin) clamp(48px, 8vh, 96px);
+  overflow: clip; /* words in flight must not widen the page */
+  padding: clamp(64px, 10vh, 120px) var(--margin) clamp(48px, 8vh, 96px);
 }
 
 h2 {
